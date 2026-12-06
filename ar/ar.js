@@ -3,12 +3,15 @@ import {MindARThree} from './vendor/mindar-image-three.prod.js';
 import {a as Compiler} from './vendor/controller-mGt1s8dJ.js';
 import {cardPitch,approachCardPitch,cardClearance} from './card-pose.js';
 import {createSoundscape} from './soundscape.js';
+import {studio} from '../src/studio.js';
+import {createTrackingPose} from './tracking-pose.js';
 import {miniature} from '../src/miniature.js';
 import {seasons,lundSeason} from '../src/seasons.js';
 
 const byId=id=>document.getElementById(id);
 const intro=byId('intro'), experience=byId('experience'), host=byId('camera');
 const start=byId('start'), exit=byId('exit'), status=byId('status'), guide=byId('guide');
+const explore=byId('explore'), back=byId('back'), resetView=byId('reset-view'), exploreHost=byId('explore-view');
 const buttons=[...document.querySelectorAll('[data-season]')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let session=null;
@@ -20,29 +23,55 @@ function syncSoundToggle(){
 syncSoundToggle();
 soundToggle.addEventListener('click',()=>{sound.toggle();syncSoundToggle();});
 function syncSound(s){
-  if(session===s) sound.update(s.tracked,s.exhibit.sequence.stage==='awake');
+  if(session===s) sound.update(s.mode==='explore'||s.visible,s.exhibit.sequence.stage==='awake');
 }
 const ray=new T.Raycaster(), cursor=new T.Vector2();
 
 function guidance(s){
   if(session!==s)return;
-  guide.hidden=s.tracked;
-  status.textContent=s.starting?'Opening the camera…':!s.tracked
+  const exploring=s.mode==='explore';
+  const awake=s.exhibit.sequence.stage==='awake';
+  guide.hidden=exploring||s.visible;
+  explore.hidden=exploring||!awake||!s.seen;
+  back.hidden=resetView.hidden=!exploring;
+  status.textContent=exploring?(s.cameraError||''):s.starting?'Opening the camera…':!s.visible
     ?(s.seen?'Bring the postcard back into view.':'Point at the front of your postcard.')
     :s.exhibit.sequence.stage==='sleeping'?'Tap the library to wake it up.':'';
 }
+function applyLight(s){
+  const config=seasons[s.season];
+  if(s.studio)s.studio.light(config,false);
+  if(s.ar){
+    s.ar.renderer.toneMappingExposure=config.exposure;
+    s.cameraView.hemi.color.set(config.sky);s.cameraView.key.color.set(config.sky);
+  }
+}
 function select(s,season,snap=false){
+  s.season=season;
   s.exhibit.select(season,snap||reduced.matches);
   sound.select(season);
-  const config=seasons[season];
-  s.ar.renderer.toneMappingExposure=config.exposure;
-  s.hemi.color.set(config.sky);s.key.color.set(config.sky);
+  applyLight(s);
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(season===button.dataset.season)));
 }
 function createSession(data,aspect){
+  const s={data,aspect,mode:'ar',seen:false,visible:false,starting:true};
+  s.exhibit=miniature(stage=>{
+    guidance(s);
+    syncSound(s);
+    if(stage==='emergence'&&!s.emergeSound){
+      s.emergeSound=true;sound.cue('emerge');
+    }
+    if(stage==='awake')sound.cue('wake');
+  });
+  select(s,lundSeason(),true);
+  return s;
+}
+
+function createCamera(s){
   const ar=new MindARThree({container:host,maxTrack:1,
-    uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:4,missTolerance:4});
-  ar.targetBytes=data;
+    uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:3,missTolerance:4,
+    filterMinCF:.001,filterBeta:650});
+  ar.targetBytes=s.data;
   const {scene,renderer,camera}=ar, anchor=ar.addAnchor(0);
   scene.background=null;renderer.setClearColor(0,0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
@@ -53,52 +82,74 @@ function createSession(data,aspect){
   const rim=new T.DirectionalLight('#ffe4cd',.74);
   key.position.set(-4,9,5);rim.position.set(3,5,-5);
   key.castShadow=true;
-  const s={ar,anchor,hemi,key,seen:false,tracked:false,starting:true,last:undefined,returning:0};
-  const exhibit=miniature(stage=>{
-    guidance(s);
-    syncSound(s);
-    if(stage==='emergence'&&!s.emergeSound){
-      s.emergeSound=true;sound.cue('emerge');
-    }
-    if(stage==='awake')sound.cue('wake');
-  });s.exhibit=exhibit;
+  s.ar=ar;
+  const exhibit=s.exhibit;
+  const display=new T.Group();
+  scene.add(display);
+  display.visible=false;
+  const pose=createTrackingPose(display);
   const mount=new T.Group();
   // The miniature pivots inside the tracked anchor, around the card's horizontal axis.
   const base=new T.Box3().setFromObject(exhibit.root.children[0]).min;
   const eye=new T.Vector3();
-  s.positionMount=(dt,snap)=>{
+  function positionMount(dt,snap){
     camera.getWorldPosition(eye);
-    anchor.group.worldToLocal(eye);
+    display.worldToLocal(eye);
     const target=cardPitch(eye);
     const pitch=snap?target:approachCardPitch(mount.rotation.x,target,dt);
     mount.rotation.x=pitch;
     mount.position.z=cardClearance(pitch,scale,base);
-  };
-  const scale=Math.min(.078,.86/(6.53*aspect));
+  }
+  const scale=Math.min(.078,.86/(6.53*s.aspect));
   Object.assign(key.shadow.camera,{left:-7*scale,right:7*scale,top:7*scale,bottom:-7*scale,near:.25*scale,far:22*scale});
   key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1024,1024);
   key.shadow.normalBias=.028*scale;key.shadow.bias=-.00015;key.shadow.radius=2;
   mount.scale.setScalar(scale);
-  anchor.group.add(mount);
+  display.add(mount);
   mount.add(exhibit.root,hemi,key,key.target,rim,rim.target);
-  select(s,lundSeason(),true);
-  anchor.onTargetFound=()=>{
-    s.tracked=true;s.last=undefined;
-    s.positionMount(0,true);
-    sound.recover();
-    syncSound(s);
+  let frameLast,returning=0;
+  s.cameraView={hemi,key};
+  applyLight(s);
+  anchor.onTargetUpdate=()=>{
+    if(s.ar!==ar||!anchor.visible)return;
+    const now=performance.now();
+    const wasVisible=display.visible&&pose.visible(now);
+    pose.sample(anchor.group.matrix,now);
+    if(wasVisible)return;
+    display.visible=true;s.visible=true;frameLast=undefined;
+    positionMount(0,true);
+    sound.recover();syncSound(s);
     if(!s.seen){
       s.seen=true;
       sound.cue('recognize');
       exhibit.sequence.replay(reduced.matches);
+    }else if(!reduced.matches){
+      returning=.001;exhibit.root.scale.setScalar(.91);
     }
-    else if(!reduced.matches){s.returning=.001;exhibit.root.scale.setScalar(.91);}
     guidance(s);
   };
-  anchor.onTargetLost=()=>{s.tracked=false;s.last=undefined;syncSound(s);guidance(s);};
+  s.cameraView.render=time=>{
+    if(display.visible&&!pose.visible(performance.now())){
+      display.visible=false;s.visible=false;frameLast=undefined;
+      syncSound(s);guidance(s);
+    }
+    if(display.visible){
+      const dt=frameLast===undefined?0:Math.min(.05,(time-frameLast)/1000);
+      frameLast=time;
+      positionMount(dt,reduced.matches);
+      if(returning){
+        returning+=dt;
+        exhibit.root.scale.setScalar(.91+.09*Math.min(1,returning/.23));
+        if(returning>=.23)returning=0;
+      }
+      display.updateMatrixWorld(true);
+      exhibit.update(dt,reduced.matches,exhibit.root.matrixWorld);
+    }
+    renderer.render(scene,camera);
+  };
   renderer.domElement.addEventListener('click',event=>{
     sound.unlock();
-    if(!s.tracked||exhibit.sequence.stage!=='sleeping')return;
+    if(!s.visible||exhibit.sequence.stage!=='sleeping')return;
     const r=renderer.domElement.getBoundingClientRect();
     cursor.set(2*(event.clientX-r.left)/r.width-1,1-2*(event.clientY-r.top)/r.height);
     ray.setFromCamera(cursor,camera);
@@ -107,8 +158,53 @@ function createSession(data,aspect){
       return true;
     }))exhibit.sequence.wake();
   });
-  return s;
+  return ar;
 }
+
+function stopCamera(s){
+  const ar=s.ar;
+  s.ar=s.cameraView=undefined;
+  s.visible=false;
+  if(ar)ar.dispose();
+  host.replaceChildren();
+}
+
+async function startCamera(s){
+  s.mode='ar';s.starting=true;s.cameraError='';
+  s.studio?.dispose();s.studio=undefined;
+  s.exhibit.root.scale.setScalar(1);
+  exploreHost.hidden=true;host.hidden=false;
+  syncSound(s);guidance(s);
+  const ar=createCamera(s);
+  try{
+    await ar.start();
+    if(session!==s||s.ar!==ar)return;
+    sound.recover();
+    s.starting=false;guidance(s);
+    ar.renderer.setAnimationLoop(s.cameraView.render);
+  }catch(error){
+    if(session===s&&s.ar===ar)throw error;
+  }
+}
+
+function openExplore(s){
+  const view=studio(exploreHost);
+  s.mode='explore';s.starting=false;s.studio=view;
+  stopCamera(s);
+  s.exhibit.root.scale.setScalar(1);
+  view.scene.add(s.exhibit.root);
+  view.controls.enableDamping=!reduced.matches;
+  exploreHost.hidden=false;host.hidden=true;
+  applyLight(s);syncSound(s);guidance(s);
+  let last;
+  view.renderer.setAnimationLoop(time=>{
+    const dt=last===undefined?0:Math.min(.05,(time-last)/1000);
+    last=time;
+    s.exhibit.update(dt,reduced.matches);
+    view.render();
+  });
+}
+
 async function run(){
   if(session||start.disabled)return;
   if(!navigator.mediaDevices?.getUserMedia){
@@ -126,27 +222,8 @@ async function run(){
     if(!target)throw new Error('Invalid target');
     intro.hidden=true;experience.hidden=false;byId('seasons').hidden=false;
     s=createSession(data,target.targetImage.width/target.targetImage.height);
-    session=s;guidance(s);
-    await s.ar.start();
-    if(session!==s)return;
-    sound.recover();
-    s.starting=false;guidance(s);
-    const {renderer,scene,camera}=s.ar;
-    renderer.setAnimationLoop(time=>{
-      if(s.tracked){
-        const dt=s.last===undefined?0:Math.min(.05,(time-s.last)/1000);
-        s.last=time;
-        s.positionMount(dt,reduced.matches);
-        if(s.returning){
-          s.returning+=dt;
-          s.exhibit.root.scale.setScalar(.91+.09*Math.min(1,s.returning/.23));
-          if(s.returning>=.23)s.returning=0;
-        }
-        s.anchor.group.updateMatrixWorld(true);
-        s.exhibit.update(dt,reduced.matches,s.exhibit.root.matrixWorld);
-      }
-      renderer.render(scene,camera);
-    });
+    session=s;
+    await startCamera(s);
   }catch(error){
     if(s&&session!==s)return;
     close(error.message==='Target unavailable'||error.message==='Invalid target'
@@ -160,12 +237,32 @@ function close(message){
   session=null;
   sound.close();
   if(s){
-    s.ar.dispose();
+    s.studio?.dispose();
+    stopCamera(s);
   }
+  exploreHost.hidden=true;host.hidden=false;
   host.replaceChildren();intro.hidden=false;experience.hidden=true;start.disabled=false;
   byId('error').textContent=message||'Allow camera access, then point your camera at the front of the postcard.';
 }
 start.addEventListener('click',run);
+explore.addEventListener('click',()=>{
+  const s=session;
+  if(!s||s.mode!=='ar'||s.exhibit.sequence.stage!=='awake')return;
+  sound.unlock();
+  try{openExplore(s);}catch(error){console.error(error);}
+});
+back.addEventListener('click',async()=>{
+  const s=session;
+  if(!s||s.mode!=='explore')return;
+  sound.unlock();
+  try{await startCamera(s);}catch(error){
+    if(session!==s)return;
+    s.cameraError='Camera unavailable. Tap Back to AR to try again.';
+    try{openExplore(s);}catch(recoveryError){close(s.cameraError);console.error(recoveryError);}
+    console.error(error);
+  }
+});
+resetView.addEventListener('click',()=>session?.studio?.reset());
 exit.addEventListener('click',()=>close());
 buttons.forEach(button=>button.addEventListener('click',()=>{
   if(session){sound.unlock();select(session,button.dataset.season);}

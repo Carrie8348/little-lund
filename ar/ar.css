@@ -21,3 +21,9 @@ button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
 
 #sound{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;background:#221b16dc;color:#fff}
 #sound[aria-pressed=true] .sound-off,#sound[aria-pressed=false] .sound-waves{display:none}
+
+#explore-view{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 37%,#fff5df,#ccb398);touch-action:none}
+#explore-view canvas{display:block;width:100%;height:100%;touch-action:none}
+#mode-controls{position:absolute;z-index:2;display:flex;justify-content:center;gap:6px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 55px);left:50%;transform:translateX(-50%);white-space:nowrap}
+#mode-controls button{background:#221b16dc;color:#fff}
+#mode-controls:has(button:not([hidden]))~#status{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}

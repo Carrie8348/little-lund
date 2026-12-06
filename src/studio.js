@@ -50,5 +50,8 @@ export function studio(host){
     key.color.set(dusk?'#c2baf4':config.sky);key.intensity=dusk?1.28:2.05;
     rim.intensity=dusk?.36:.74;
   }
-  return {scene,renderer,dom,controls,camera,reset,hit,light,render(){controls.update();renderer.render(scene,camera);}};
+  function dispose(){
+    renderer.setAnimationLoop(null);observer.disconnect();controls.dispose();renderer.dispose();renderer.forceContextLoss();dom.remove();
+  }
+  return {scene,renderer,dom,controls,camera,reset,hit,light,dispose,render(){controls.update();renderer.render(scene,camera);}};
 }

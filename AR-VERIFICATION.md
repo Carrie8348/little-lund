@@ -47,3 +47,26 @@ The earlier Web Audio code tried to resume the context once at Start and dropped
 - `ar/card-pose.js` defines the new local pitch, smoothing and base clearance.
 - `ar/soundscape.js` handles startup, playback-session preference, recovery and short-lived queued cues. Sound synthesis is unchanged.
 - `AR-VERIFICATION.md` records this patch and its test results.
+
+## Mobile tracking and Explore in 3D
+
+Reviewed the 21-second iPhone recording. The previous build loses the miniature and displays the reacquisition prompt at several points while the phone and postcard move. A screen recording does not expose pose samples, so it cannot isolate how much jitter came from the tracker versus hand motion. The prior build rendered every MindAR pose immediately and hid its anchor as soon as MindAR reported a lost target.
+
+MindAR's minimum cutoff stays at 0.001. Its beta is now 650 instead of the bundled 1000, and warmup tolerance is three frames instead of four. The existing four-frame miss tolerance is unchanged. The renderer filters position, quaternion rotation and scale separately, responding faster to larger pose changes. The model holds the last measured pose for up to 240 ms after the last valid update. A short gap blends toward the restored pose without hiding the building. A longer gap hides it, then places it at the newly measured pose with the existing short scale recovery. During the grace period the retained pose is an estimate and can briefly lag a moving card.
+
+After recognition and awakening, **Explore in 3D** moves the same miniature into the existing Preview renderer and touch controls. It releases the camera and its tracking session. One finger orbits, two fingers pinch to zoom, and **Reset View** restores the starting view. **Back to AR** restarts the camera and requests the postcard again. The same miniature and sound scheduler persist across modes, so the selected season, already-awake state and mute preference carry over. The existing AR pitch logic now reads the filtered tracked pose.
+
+### Verification status
+
+- Node simulated position, rotation and scale jitter, faster following on a large movement, grace expiry and reacquisition.
+- Synthetic touch pointer events drove the actual vendored OrbitControls. One-finger drag changed the camera angle and two-finger pinch changed camera distance.
+- A simulated camera and renderer exercised the WebAR entry points for the unlock gate, camera release and restart, Reset View, preserved season/wake/mute, no duplicate recognition or wake cue, and Exit.
+- These tests are simulations. The updated package has not been deployed or run on a physical iPhone. The previous recording was the only real-device evidence reviewed for this update.
+
+### Modified files
+
+- `ar/ar.js` — camera/Explore lifecycle and tracked rendering.
+- `ar/tracking-pose.js` — adaptive pose filtering and grace period.
+- `ar/index.html`, `ar/ar.css` — the Explore canvas and mode controls.
+- `src/studio.js` — renderer, observer and controls cleanup.
+- `AR-VERIFICATION.md` — findings and verification status.
