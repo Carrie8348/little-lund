@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Library · Little Lund</title><link rel="stylesheet" href="./style.css">
+</head>
+<body><main><header><p class="brand">LITTLE LUND · NO.001</p><h1>The Library</h1><p>One postcard. Four seasons.</p></header>
+<section class="studio" aria-label="Interactive miniature of Lund University Library"><div id="view"></div><button id="preview-sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound on">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+</svg></button>
+<p id="status" role="status">Preparing the miniature…</p><p class="hint">Drag to rotate · Scroll or pinch to zoom</p></section>
+<div class="controls"><div id="seasons" role="group" aria-label="Season"><button data-season="spring">Spring</button><button data-season="summer">Summer</button><button data-season="autumn">Autumn</button><button data-season="winter">Winter / Christmas</button></div>
+<div role="group" aria-label="Preview controls"><button id="wake">Wake me up</button><button id="dusk" aria-pressed="false">Day / Dusk</button><button id="transparent" aria-pressed="false">Transparent Preview</button><button id="replay">Replay Experience</button><button id="reset">Reset View</button></div></div></main>
+<script type="module" src="./src/preview.js"></script></body></html>

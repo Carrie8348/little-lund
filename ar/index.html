@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Little Lund · The Library AR</title>
+<link rel="stylesheet" href="./ar.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/renderers/CSS3DRenderer.js":"./vendor/CSS3DRenderer.js"}}</script></head>
+<body>
+<main id="intro">
+<p class="brand">LITTLE LUND · NO.001</p><h1>The Library</h1>
+<p>Bring your postcard to life.</p>
+<button id="start" type="button">Start AR Experience</button>
+<p id="error" role="status">Allow camera access, then point your camera at the front of the postcard.</p>
+</main>
+<section id="experience" hidden aria-label="Postcard camera">
+<div id="camera"></div>
+<button id="exit" type="button">Exit AR</button>
+<button id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound on">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+</svg></button>
+<div id="guide" aria-hidden="true"></div>
+<p id="status" role="status"></p>
+<div id="seasons" role="group" aria-label="Season" hidden>
+<button data-season="spring" type="button">Spring</button><button data-season="summer" type="button">Summer</button><button data-season="autumn" type="button">Autumn</button><button data-season="winter" type="button">Winter</button>
+</div>
+</section>
+<script type="module" src="./ar.js"></script>
+</body></html>

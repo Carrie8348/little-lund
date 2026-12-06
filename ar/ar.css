@@ -1,0 +1,23 @@
+:root{color-scheme:light;font:16px system-ui,sans-serif;background:#f4efe6;color:#33271e}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+#intro{min-height:100svh;padding:2rem 1.25rem;display:grid;place-content:center;text-align:center;justify-items:center}
+.brand{font-size:.72rem;font-weight:750;letter-spacing:.23em}
+h1{font:normal clamp(3rem,13vw,6rem)/1 Georgia,serif;margin:.15em 0}
+button{font:inherit;min-height:44px;border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;cursor:pointer}
+button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
+#start{background:#703b2c;color:#fff;margin-top:1rem}
+#error{font-size:.93rem;max-width:28rem;min-height:3em}
+#experience,#camera{position:fixed;inset:0;overflow:hidden}
+#experience{background:#14120f;color:white}
+#camera{isolation:isolate}#camera video{z-index:0!important}#camera canvas{z-index:1;touch-action:manipulation}
+#camera canvas+div{pointer-events:none}
+#exit{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#221b16dc;color:#fff}
+#guide{position:absolute;pointer-events:none;left:50%;top:46%;transform:translate(-50%,-50%);width:min(77vw,55svh,410px);aspect-ratio:3/2;border:1px dashed #fff9;border-radius:8px}
+#status{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 55px);left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;text-align:center;margin:0;padding:.5rem .85rem;border-radius:18px;background:#221b16db;pointer-events:none}
+#status:empty{display:none}
+#seasons{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#221b16dc;border-radius:30px}
+#seasons button{font-size:.87rem;padding:.45rem .71rem;background:transparent;color:#fff}
+#seasons button[aria-pressed=true]{background:#f4efe6;color:#33271e}
+
+#sound{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;background:#221b16dc;color:#fff}
+#sound[aria-pressed=true] .sound-off,#sound[aria-pressed=false] .sound-waves{display:none}
