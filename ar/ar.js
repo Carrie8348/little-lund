@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {MindARThree} from './vendor/mindar-image-three.prod.js';
 import {a as Compiler} from './vendor/controller-mGt1s8dJ.js';
+import {cardPitch,approachCardPitch,cardClearance} from './card-pose.js';
 import {createSoundscape} from './soundscape.js';
 import {miniature} from '../src/miniature.js';
 import {seasons,lundSeason} from '../src/seasons.js';
@@ -11,7 +12,7 @@ const start=byId('start'), exit=byId('exit'), status=byId('status'), guide=byId(
 const buttons=[...document.querySelectorAll('[data-season]')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let session=null;
-const sound=createSoundscape(), soundToggle=byId('sound');
+const sound=createSoundscape({preferPlayback:true}), soundToggle=byId('sound');
 function syncSoundToggle(){
   soundToggle.setAttribute('aria-pressed',String(sound.enabled));
   soundToggle.title=sound.enabled?'Sound on':'Sound off';
@@ -62,9 +63,17 @@ function createSession(data,aspect){
     if(stage==='awake')sound.cue('wake');
   });s.exhibit=exhibit;
   const mount=new T.Group();
-  // MindAR uses a centered XY card plane. Model +Y becomes the outward normal.
-  mount.rotation.x=Math.PI/2;
-  mount.position.z=.036;
+  // The miniature pivots inside the tracked anchor, around the card's horizontal axis.
+  const base=new T.Box3().setFromObject(exhibit.root.children[0]).min;
+  const eye=new T.Vector3();
+  s.positionMount=(dt,snap)=>{
+    camera.getWorldPosition(eye);
+    anchor.group.worldToLocal(eye);
+    const target=cardPitch(eye);
+    const pitch=snap?target:approachCardPitch(mount.rotation.x,target,dt);
+    mount.rotation.x=pitch;
+    mount.position.z=cardClearance(pitch,scale,base);
+  };
   const scale=Math.min(.078,.86/(6.53*aspect));
   Object.assign(key.shadow.camera,{left:-7*scale,right:7*scale,top:7*scale,bottom:-7*scale,near:.25*scale,far:22*scale});
   key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1024,1024);
@@ -75,6 +84,8 @@ function createSession(data,aspect){
   select(s,lundSeason(),true);
   anchor.onTargetFound=()=>{
     s.tracked=true;s.last=undefined;
+    s.positionMount(0,true);
+    sound.recover();
     syncSound(s);
     if(!s.seen){
       s.seen=true;
@@ -86,6 +97,7 @@ function createSession(data,aspect){
   };
   anchor.onTargetLost=()=>{s.tracked=false;s.last=undefined;syncSound(s);guidance(s);};
   renderer.domElement.addEventListener('click',event=>{
+    sound.unlock();
     if(!s.tracked||exhibit.sequence.stage!=='sleeping')return;
     const r=renderer.domElement.getBoundingClientRect();
     cursor.set(2*(event.clientX-r.left)/r.width-1,1-2*(event.clientY-r.top)/r.height);
@@ -117,12 +129,14 @@ async function run(){
     session=s;guidance(s);
     await s.ar.start();
     if(session!==s)return;
+    sound.recover();
     s.starting=false;guidance(s);
     const {renderer,scene,camera}=s.ar;
     renderer.setAnimationLoop(time=>{
       if(s.tracked){
         const dt=s.last===undefined?0:Math.min(.05,(time-s.last)/1000);
         s.last=time;
+        s.positionMount(dt,reduced.matches);
         if(s.returning){
           s.returning+=dt;
           s.exhibit.root.scale.setScalar(.91+.09*Math.min(1,s.returning/.23));
@@ -153,6 +167,13 @@ function close(message){
 }
 start.addEventListener('click',run);
 exit.addEventListener('click',()=>close());
-buttons.forEach(button=>button.addEventListener('click',()=>{if(session)select(session,button.dataset.season);}));
-document.addEventListener('visibilitychange',()=>{if(session)syncSound(session);});
+buttons.forEach(button=>button.addEventListener('click',()=>{
+  if(session){sound.unlock();select(session,button.dataset.season);}
+}));
+document.addEventListener('visibilitychange',()=>{
+  if(session){
+    if(!document.hidden)sound.recover();
+    syncSound(session);
+  }
+});
 window.addEventListener('pagehide',()=>close());

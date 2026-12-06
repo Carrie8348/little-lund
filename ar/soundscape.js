@@ -67,26 +67,59 @@ function synthesize(context,name){
   return buffer;
 }
 
-export function createSoundscape(){
-  let context,bus,voice,retiring,season,timer,active=false,awake=false,enabled=true,previous;
+export function createSoundscape({preferPlayback=false}={}){
+  let context,bus,voice,retiring,season,timer,active=false,awake=false,enabled=true,previous,pending,primed=false,previousAudioType;
   try{enabled=localStorage.getItem('little-lund-sound')!=='off';}catch{}
   const buffers=new Map();
+
+  function flush(contextToCheck){
+    if(contextToCheck!==context||context.state!=='running'||!pending)return;
+    const {name,until}=pending;
+    pending=undefined;
+    if(performance.now()<=until)play(name);
+  }
+
+  function recover(){
+    if(!context||context.state==='closed'||document.hidden)return;
+    if(preferPlayback){
+      try{
+        const session=navigator.audioSession;
+        if(session){
+          if(previousAudioType===undefined)previousAudioType=session.type;
+          if(session.type!=='playback')session.type='playback';
+        }
+      }catch{}
+    }
+    const current=context;
+    if(current.state!=='running')current.resume().then(()=>flush(current)).catch(()=>{});
+  }
 
   function unlock(){
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio)return;
     try{
       if(!context){
-        context=new Audio();
-        bus=context.createGain();
+        const current=context=new Audio();
+        bus=current.createGain();
         bus.gain.value=.20;
-        bus.connect(context.destination);
+        bus.connect(current.destination);
+        current.addEventListener('statechange',()=>flush(current));
       }
-      if(context.state!=='running')context.resume().catch(()=>{});
+      recover();
+      if(preferPlayback&&!primed){
+        // Start a silent buffer within the trusted Start/Unmute gesture.
+        const primer=context.createBufferSource();
+        primer.buffer=context.createBuffer(1,128,context.sampleRate);
+        primer.connect(bus);
+        primer.onended=()=>primer.disconnect();
+        primer.start();
+        primed=true;
+      }
     }catch{}
   }
 
   function cancel(fade=0){
+    pending=undefined;
     clearTimeout(timer);
     timer=undefined;
     if(!fade&&retiring){
@@ -147,7 +180,9 @@ export function createSoundscape(){
   function cue(name){
     if(!active||!enabled)return;
     cancel();
-    play(name);schedule();
+    if(context&&context.state!=='running')pending={name,until:performance.now()+1400};
+    else play(name);
+    schedule();
   }
 
   function select(name){
@@ -155,9 +190,8 @@ export function createSoundscape(){
     const changed=Boolean(season);
     season=name;
     previous=undefined;
-    if(changed)cancel();
-    if(changed)play('change');
-    schedule();
+    if(changed)cue('change');
+    else schedule();
   }
 
   function toggle(){
@@ -174,8 +208,13 @@ export function createSoundscape(){
     season=previous=undefined;
     if(context)context.close().catch(()=>{});
     context=bus=undefined;
+    primed=false;
+    if(previousAudioType!==undefined){
+      try{navigator.audioSession.type=previousAudioType;}catch{}
+      previousAudioType=undefined;
+    }
     buffers.clear();
   }
 
-  return {unlock,update,cue,select,toggle,close,get enabled(){return enabled;}};
+  return {unlock,recover,update,cue,select,toggle,close,get enabled(){return enabled;}};
 }
