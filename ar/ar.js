@@ -31,12 +31,13 @@ function guidance(s){
   if(session!==s)return;
   const exploring=s.mode==='explore';
   const awake=s.exhibit.sequence.stage==='awake';
-  guide.hidden=exploring||s.visible;
+  const scanning=!exploring&&!s.starting&&!s.visible;
+  guide.hidden=exploring||s.starting;
+  guide.classList.toggle('is-scanning',scanning);
+  guide.setAttribute('aria-hidden',String(!scanning));
   explore.hidden=exploring||!awake||!s.seen;
   back.hidden=resetView.hidden=!exploring;
-  status.textContent=exploring?(s.cameraError||''):s.starting?'Opening the camera…':!s.visible
-    ?(s.seen?'Bring the postcard back into view.':'Point at the front of your postcard.')
-    :s.exhibit.sequence.stage==='sleeping'?'Tap the library to wake it up.':'';
+  status.textContent=exploring?(s.cameraError||''):s.starting?'Starting camera...':s.visible&&s.exhibit.sequence.stage==='sleeping'?'Tap the library to wake it up.':'';
 }
 function applyLight(s){
   const config=seasons[s.season];
@@ -213,6 +214,7 @@ async function run(){
   }
   sound.unlock();
   start.disabled=true;
+  byId('error').textContent='Starting camera...';
   let s;
   try{
     const response=await fetch('./assets/targets.mind');
