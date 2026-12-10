@@ -18,9 +18,24 @@
 <path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
 </svg></button>
 <div id="mode-controls">
+<div id="explore-hint" hidden>
+<button id="dismiss-explore-hint" type="button" aria-label="Dismiss Explore in 3D hint">×</button>
+<strong>A little more magic?</strong>
+<p id="explore-hint-copy">Put your postcard down.<br>Rotate, zoom and explore freely.</p>
+</div>
 <button id="explore" type="button" hidden>Explore in 3D</button>
 <button id="back" type="button" hidden>Back to AR</button>
 <button id="reset-view" type="button" hidden>Reset View</button>
+</div>
+<div id="gesture-guide" aria-hidden="true">
+<div>
+<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M9 10h46m-46 0 5-4m-5 4 5 4m41-4-5-4m5 4-5 4"/><circle class="gesture-drag" cx="32" cy="25" r="5"/></svg>
+<span>Drag to rotate</span>
+</div>
+<div>
+<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M7 10h13m-13 0 5-4m-5 4 5 4m45-4H44m13 0-5-4m5 4-5 4"/><circle class="gesture-pinch-left" cx="23" cy="25" r="5"/><circle class="gesture-pinch-right" cx="41" cy="25" r="5"/></svg>
+<span>Pinch to zoom</span>
+</div>
 </div>
 <div id="guide" hidden aria-hidden="true">
 <div class="scan-frame" aria-hidden="true"><span class="scan-line"></span></div>

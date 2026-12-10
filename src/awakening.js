@@ -1,6 +1,7 @@
 const clamp = (x,min=0,max=1)=>Math.max(min,Math.min(max,x));
 export function awakening(model,panes,{onStage,clippingPlanes}){
   let stage,elapsed=0,awake=0;
+  const lightUpEnd=panes.reduce((end,{order})=>Math.max(end,order*1.50+.65),0);
   const setStage=name=>{stage=name;onStage(name);};
   function replay(reduced=false){
     elapsed=awake=0;
@@ -29,5 +30,5 @@ export function awakening(model,panes,{onStage,clippingPlanes}){
     }
     return {stage,awake};
   }
-  return {replay,wake,update,get stage(){return stage;}};
+  return {replay,wake,update,get stage(){return stage;},get lightsReady(){return stage==='awake'&&awake>=lightUpEnd;}};
 }

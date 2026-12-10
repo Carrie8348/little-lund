@@ -12,6 +12,10 @@ const byId=id=>document.getElementById(id);
 const intro=byId('intro'), experience=byId('experience'), host=byId('camera');
 const start=byId('start'), exit=byId('exit'), status=byId('status'), guide=byId('guide');
 const explore=byId('explore'), back=byId('back'), resetView=byId('reset-view'), exploreHost=byId('explore-view');
+const exploreHint=byId('explore-hint'), gestureGuide=byId('gesture-guide');
+const gesturePreference='little-lund-gesture-guide-seen';
+let gesturesSeen=false;
+try{gesturesSeen=localStorage.getItem(gesturePreference)==='1';}catch{}
 const buttons=[...document.querySelectorAll('[data-season]')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let session=null;
@@ -27,11 +31,60 @@ function syncSound(s){
 }
 const ray=new T.Raycaster(), cursor=new T.Vector2();
 
+function hideExploreHint(s){
+  clearTimeout(s.hintTimer);
+  s.hintTimer=undefined;
+  exploreHint.hidden=true;
+  explore.classList.remove('has-hint');
+  explore.removeAttribute('aria-describedby');
+}
+function canShowExploreHint(s){
+  return session===s&&s.mode==='ar'&&!s.starting&&s.visible&&s.exhibit.sequence.lightsReady;
+}
+function scheduleExploreHint(s){
+  if(s.hintShown||s.hintTimer!==undefined||!canShowExploreHint(s))return;
+  s.hintTimer=setTimeout(()=>{
+    s.hintTimer=undefined;
+    if(!canShowExploreHint(s)||document.hidden)return;
+    s.hintShown=true;
+    exploreHint.hidden=false;
+    explore.classList.add('has-hint');
+    explore.setAttribute('aria-describedby','explore-hint-copy');
+  },3000);
+}
+function hideGestureGuide(s){
+  s.gestureCleanup?.();
+  s.gestureCleanup=undefined;
+  gestureGuide.classList.remove('is-visible');
+  gestureGuide.setAttribute('aria-hidden','true');
+}
+function showGestureGuide(s,canvas){
+  if(gesturesSeen)return;
+  gesturesSeen=true;
+  try{localStorage.setItem(gesturePreference,'1');}catch{}
+  gestureGuide.classList.add('is-visible');
+  gestureGuide.setAttribute('aria-hidden','false');
+  const points=new Map(), listeners=new AbortController();
+  const options={passive:true,signal:listeners.signal};
+  canvas.addEventListener('pointerdown',event=>points.set(event.pointerId,[event.clientX,event.clientY]),options);
+  canvas.addEventListener('pointermove',event=>{
+    const point=points.get(event.pointerId);
+    if(point&&Math.hypot(event.clientX-point[0],event.clientY-point[1])>=4)hideGestureGuide(s);
+  },options);
+  for(const name of ['pointerup','pointercancel','lostpointercapture']){
+    canvas.addEventListener(name,event=>points.delete(event.pointerId),options);
+  }
+  canvas.addEventListener('wheel',()=>hideGestureGuide(s),options);
+  const timeout=setTimeout(()=>hideGestureGuide(s),5000);
+  s.gestureCleanup=()=>{clearTimeout(timeout);listeners.abort();};
+}
+
 function guidance(s){
   if(session!==s)return;
   const exploring=s.mode==='explore';
   const awake=s.exhibit.sequence.stage==='awake';
   const scanning=!exploring&&!s.starting&&!s.visible;
+  if(exploring||s.starting||!s.visible)hideExploreHint(s);
   guide.hidden=exploring||s.starting;
   guide.classList.toggle('is-scanning',scanning);
   guide.setAttribute('aria-hidden',String(!scanning));
@@ -145,6 +198,7 @@ function createCamera(s){
       }
       display.updateMatrixWorld(true);
       exhibit.update(dt,reduced.matches,exhibit.root.matrixWorld);
+      scheduleExploreHint(s);
     }
     renderer.render(scene,camera);
   };
@@ -172,6 +226,7 @@ function stopCamera(s){
 
 async function startCamera(s){
   s.mode='ar';s.starting=true;s.cameraError='';
+  hideGestureGuide(s);
   s.studio?.dispose();s.studio=undefined;
   s.exhibit.root.scale.setScalar(1);
   exploreHost.hidden=true;host.hidden=false;
@@ -197,6 +252,7 @@ function openExplore(s){
   view.controls.enableDamping=!reduced.matches;
   exploreHost.hidden=false;host.hidden=true;
   applyLight(s);syncSound(s);guidance(s);
+  showGestureGuide(s,view.dom);
   let last;
   view.renderer.setAnimationLoop(time=>{
     const dt=last===undefined?0:Math.min(.05,(time-last)/1000);
@@ -239,6 +295,7 @@ function close(message){
   session=null;
   sound.close();
   if(s){
+    hideExploreHint(s);hideGestureGuide(s);
     s.studio?.dispose();
     stopCamera(s);
   }
@@ -266,6 +323,9 @@ back.addEventListener('click',async()=>{
 });
 resetView.addEventListener('click',()=>session?.studio?.reset());
 exit.addEventListener('click',()=>close());
+byId('dismiss-explore-hint').addEventListener('click',()=>{
+  if(session){hideExploreHint(session);explore.focus({preventScroll:true});}
+});
 buttons.forEach(button=>button.addEventListener('click',()=>{
   if(session){sound.unlock();select(session,button.dataset.season);}
 }));
