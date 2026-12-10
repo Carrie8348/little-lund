@@ -31,25 +31,23 @@ function syncSound(s){
 }
 const ray=new T.Raycaster(), cursor=new T.Vector2();
 
-function hideExploreHint(s){
-  clearTimeout(s.hintTimer);
-  s.hintTimer=undefined;
-  exploreHint.hidden=true;
-  explore.classList.remove('has-hint');
-  explore.removeAttribute('aria-describedby');
+function syncExploreHint(s){
+  const show=session===s&&s.mode==='ar'&&!s.starting&&s.visible&&!document.hidden
+    &&s.exhibit.sequence.stage==='awake'&&s.hintReady&&!s.hintFinished;
+  exploreHint.hidden=!show;
+  explore.classList.toggle('has-hint',show);
+  if(show)explore.setAttribute('aria-describedby','explore-hint-copy');
+  else explore.removeAttribute('aria-describedby');
 }
-function canShowExploreHint(s){
-  return session===s&&s.mode==='ar'&&!s.starting&&s.visible&&s.exhibit.sequence.lightsReady;
+function finishExploreHint(s){
+  clearTimeout(s.hintTimer);
+  s.hintFinished=true;
+  syncExploreHint(s);
 }
 function scheduleExploreHint(s){
-  if(s.hintShown||s.hintTimer!==undefined||!canShowExploreHint(s))return;
   s.hintTimer=setTimeout(()=>{
-    s.hintTimer=undefined;
-    if(!canShowExploreHint(s)||document.hidden)return;
-    s.hintShown=true;
-    exploreHint.hidden=false;
-    explore.classList.add('has-hint');
-    explore.setAttribute('aria-describedby','explore-hint-copy');
+    s.hintReady=true;
+    syncExploreHint(s);
   },3000);
 }
 function hideGestureGuide(s){
@@ -84,11 +82,11 @@ function guidance(s){
   const exploring=s.mode==='explore';
   const awake=s.exhibit.sequence.stage==='awake';
   const scanning=!exploring&&!s.starting&&!s.visible;
-  if(exploring||s.starting||!s.visible)hideExploreHint(s);
   guide.hidden=exploring||s.starting;
   guide.classList.toggle('is-scanning',scanning);
   guide.setAttribute('aria-hidden',String(!scanning));
   explore.hidden=exploring||!awake||!s.seen;
+  syncExploreHint(s);
   back.hidden=resetView.hidden=!exploring;
   status.textContent=exploring?(s.cameraError||''):s.starting?'Starting camera...':s.visible&&s.exhibit.sequence.stage==='sleeping'?'Tap the library to wake it up.':'';
 }
@@ -115,7 +113,10 @@ function createSession(data,aspect){
     if(stage==='emergence'&&!s.emergeSound){
       s.emergeSound=true;sound.cue('emerge');
     }
-    if(stage==='awake')sound.cue('wake');
+    if(stage==='awake'){
+      scheduleExploreHint(s);
+      sound.cue('wake');
+    }
   });
   select(s,lundSeason(),true);
   return s;
@@ -198,7 +199,6 @@ function createCamera(s){
       }
       display.updateMatrixWorld(true);
       exhibit.update(dt,reduced.matches,exhibit.root.matrixWorld);
-      scheduleExploreHint(s);
     }
     renderer.render(scene,camera);
   };
@@ -246,6 +246,7 @@ async function startCamera(s){
 function openExplore(s){
   const view=studio(exploreHost);
   s.mode='explore';s.starting=false;s.studio=view;
+  finishExploreHint(s);
   stopCamera(s);
   s.exhibit.root.scale.setScalar(1);
   view.scene.add(s.exhibit.root);
@@ -295,7 +296,7 @@ function close(message){
   session=null;
   sound.close();
   if(s){
-    hideExploreHint(s);hideGestureGuide(s);
+    finishExploreHint(s);hideGestureGuide(s);
     s.studio?.dispose();
     stopCamera(s);
   }
@@ -324,7 +325,7 @@ back.addEventListener('click',async()=>{
 resetView.addEventListener('click',()=>session?.studio?.reset());
 exit.addEventListener('click',()=>close());
 byId('dismiss-explore-hint').addEventListener('click',()=>{
-  if(session){hideExploreHint(session);explore.focus({preventScroll:true});}
+  if(session){finishExploreHint(session);explore.focus({preventScroll:true});}
 });
 buttons.forEach(button=>button.addEventListener('click',()=>{
   if(session){sound.unlock();select(session,button.dataset.season);}
@@ -333,6 +334,7 @@ document.addEventListener('visibilitychange',()=>{
   if(session){
     if(!document.hidden)sound.recover();
     syncSound(session);
+    syncExploreHint(session);
   }
 });
 window.addEventListener('pagehide',()=>close());

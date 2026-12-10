@@ -55,6 +55,7 @@ button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
 #explore-hint strong{font:normal 1.15rem/1.2 Georgia,serif}
 #explore-hint p{margin:.35rem 0 0;font-size:.85rem;line-height:1.35}
 #mode-controls #dismiss-explore-hint{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;background:transparent;color:#703b2c;font-size:1.35rem;pointer-events:auto}
+#mode-controls #explore{background:#fff3dc;color:#39291f;border-color:#e5bc7b;font-weight:650}
 #explore.has-hint{outline:2px solid #f3cb95;outline-offset:3px;animation:explore-pulse 1.8s ease-in-out infinite}
 @keyframes explore-pulse{50%{outline-offset:6px;outline-color:#f3cb9570}}
 #gesture-guide{position:absolute;z-index:1;top:max(68px,calc(env(safe-area-inset-top) + 60px));left:50%;transform:translateX(-50%);display:flex;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid #d5b68f;border-radius:12px;background:#fff3dc;color:#39291f;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 220ms ease-out,visibility 0s linear 220ms}
