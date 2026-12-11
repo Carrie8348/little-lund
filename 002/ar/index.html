@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>LITTLE LUND — No.002 The Cathedral</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="./ar.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/renderers/CSS3DRenderer.js":"./vendor/CSS3DRenderer.js"}}</script>
+</head>
+<body data-ar data-surface="landing">
+<section id="landing">
+<p class="brand">LITTLE LUND · NO.002</p><h1>The Cathedral</h1>
+<p>Bring your postcard to life.</p>
+<button id="start" type="button">Start AR Experience</button>
+<button id="try-3d" type="button">Explore in 3D</button>
+<p id="error" role="status">Allow camera access, then point your camera at the front of the postcard.</p>
+<a href="./assets/postcard-front.png">Open A6 test postcard</a>
+</section>
+<main id="viewer" hidden>
+<div id="camera"></div>
+<div id="guide" hidden><div class="scan-frame"><span></span></div><div class="scan-copy">
+<h2>Find the Cathedral</h2><p>Point your camera at the front of your postcard.</p><p>Keep the entire picture in view.</p>
+</div></div>
+<p id="status" role="status" hidden></p>
+<div id="gesture-guide" hidden>
+<div>
+<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M9 10h46m-46 0 5-4m-5 4 5 4m41-4-5-4m5 4-5 4"/><circle class="gesture-drag" cx="32" cy="25" r="5"/></svg>
+<span>Drag to rotate</span>
+</div>
+<div>
+<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M7 10h13m-13 0 5-4m-5 4 5 4m45-4H44m13 0-5-4m5 4-5 4"/><circle class="gesture-pinch-left" cx="23" cy="25" r="5"/><circle class="gesture-pinch-right" cx="41" cy="25" r="5"/></svg>
+<span>Pinch to zoom</span>
+</div>
+</div>
+
+<header id="exhibit-heading"><p>LITTLE LUND <span>No.002</span></p><h1>The Cathedral</h1><p class="place">Lunds domkyrka · The Bells of Time</p></header>
+<section id="studio" aria-label="Interactive cathedral miniature"><div id="portal-fade" aria-hidden="true"></div></section>
+<div id="dock">
+<div id="recommended-action" hidden>
+<aside id="context-hint" hidden aria-live="polite">
+<button type="button" aria-label="Dismiss hint">×</button><strong></strong><p></p>
+</aside>
+<span class="guidance-arrow" aria-hidden="true"></span>
+<div id="recommended-button"></div>
+</div>
+<section id="cathedral-controls" class="experience" aria-label="The Bells of Time">
+<button id="ring">Ring the Bells</button>
+<div class="times" role="group" aria-label="Time of day">
+<button data-time="dawn">Dawn</button><button data-time="noon" aria-pressed="true">Noon</button>
+<button data-time="dusk">Dusk</button><button data-time="midnight">Midnight</button>
+</div>
+<button id="play" aria-pressed="false">Play a Day</button>
+<div id="discovery" hidden><button id="discover">Discover the Clock</button></div>
+</section>
+<section id="clock-controls" class="experience" aria-label="Astronomical clock" hidden>
+<button id="perform">Bring Time to Life</button>
+<button id="replay" hidden>Replay Performance</button>
+<button id="back">Back to Cathedral</button>
+</section>
+<footer><button id="sound" aria-label="Sound on" aria-pressed="true">Sound on</button>
+<p>Drag to rotate · Scroll or pinch to zoom</p><div class="buttons"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset View</button></div></footer>
+<div class="mode-controls">
+<button id="explore" type="button" hidden>Explore in 3D</button>
+<button id="back-ar" type="button" hidden>Back to AR</button>
+</div></div>
+<button id="exit" type="button">Exit AR</button>
+</main>
+<script type="module" src="./ar.js"></script>
+</body>
+</html>

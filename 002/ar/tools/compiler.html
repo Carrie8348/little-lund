@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Lund · Target compiler</title></head>
+<body><main><h1>Compile the postcard target</h1>
+<p>Select the exact approved postcard front PNG, or the clearly labelled development test PNG. Compilation runs entirely in this browser.</p>
+<input id="artwork" type="file" accept="image/png"><button id="compile" disabled>Compile image target</button>
+<pre id="result" role="status"></pre>
+<a id="target" download="targets.mind" hidden>Download targets.mind</a>
+<a id="lock" download="target-lock.json" hidden>Download target-lock.json</a>
+</main><script type="module" src="./compiler.js"></script></body></html>
