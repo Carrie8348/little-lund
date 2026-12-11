@@ -1,9 +1,13 @@
 body[data-ar]{min-height:100svh}
-#landing{max-width:530px;margin:auto;padding:clamp(34px,10vh,100px) 25px;color:#433526}
-#landing .brand{font:650 .76rem system-ui;letter-spacing:.23em}
-#landing h1{font-size:clamp(2.8rem,10vw,5rem)}
-#landing a{color:#63472b}
-#start,.cream{background:#f8e6bf;border-color:#c49a5e;color:#49321d;font-weight:650}
+/* No.001 landing styles, scoped away from the Cathedral viewer. */
+body[data-surface=landing]{color-scheme:light;font:16px system-ui,sans-serif;background:#f4efe6;color:#33271e}
+#intro{min-height:100svh;padding:2rem 1.25rem;display:grid;place-content:center;text-align:center;justify-items:center;width:auto;max-width:none;margin:0;gap:0;grid-template-rows:none}
+#intro .brand{font-size:.72rem;font-weight:750;letter-spacing:.23em}
+#intro h1{font:normal clamp(3rem,13vw,6rem)/1 Georgia,serif;margin:.15em 0}
+#intro button{font:inherit;min-height:44px;border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;cursor:pointer}
+#intro button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
+#intro #start{background:#703b2c;color:#fff;margin-top:1rem}
+#intro #error{font-size:.93rem;max-width:28rem;min-height:3em}
 #viewer{position:fixed;inset:0;width:100%;max-width:none;padding:0;display:block;min-height:0}
 #exhibit-heading{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:16px;pointer-events:none}
 #exhibit-heading h1{font-size:clamp(1.45rem,4vw,2.4rem)}

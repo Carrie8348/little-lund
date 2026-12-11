@@ -7,7 +7,7 @@ import {start} from '../src/preview.js';
 
 const byId=id=>document.getElementById(id);
 const host=byId('camera'), studio=byId('studio'), status=byId('status'), dock=byId('dock');
-const landing=byId('landing'), viewer=byId('viewer'), guide=byId('guide');
+const landing=byId('intro'), viewer=byId('viewer'), guide=byId('guide');
 const explore=byId('explore'), back=byId('back-ar'), gesture=byId('gesture-guide');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mode='landing', pending=false, tracked=false, everSeen=false, error='', source, view, attached, gestureCleanup;
@@ -205,7 +205,6 @@ const adapter={
 try{
   start(studio,adapter);
   byId('start').addEventListener('click',startCamera);
-  byId('try-3d').addEventListener('click',()=>{error='';showExplore();});
   explore.addEventListener('click',()=>{error='';showExplore();});
   back.addEventListener('click',startCamera);
   byId('exit').addEventListener('click',()=>{
@@ -217,6 +216,6 @@ try{
   guidance();
 }catch(cause){
   console.error(cause);
-  byId('start').disabled=true;byId('try-3d').disabled=true;
+  byId('start').disabled=true;
   byId('error').textContent='This experience needs a browser with WebGL enabled.';
 }

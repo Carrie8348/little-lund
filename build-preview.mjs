@@ -10,13 +10,11 @@ const exportsMap=declaration[1].split(', ').map(entry=>{
 }).join(',');
 const threeBundle=`const Three = (()=>{\n${three.replace(declaration[0],'')}\nreturn {${exportsMap}};\n})();`;
 const files=[
-  ['Orbit','vendor/three/OrbitControls.js'],
-  ['Cathedral','src/cathedral.js'],
-  ['Audio','src/audio.js'],
-  ['Time','src/time.js'],
-  ['Clock','src/clock.js'],
-  ['Entrance','src/entrance.js'],
-  ['Preview','src/preview.js']
+  ['Orbit','vendor/three/OrbitControls.js'],['GeometryTools','vendor/three/BufferGeometryUtils.js'],
+  ['Art','src/art.js'],['Library','src/library.js'],['Seasons','src/seasons.js'],
+  ['Ivy','src/ivy.js'],['Decor','src/decorations.js'],['Particles','src/particles.js'],
+  ['Awakening','src/awakening.js'],['Studio','src/studio.js'],['Miniature','src/miniature.js'],
+  ['Soundscape','ar/soundscape.js'],['Preview','src/preview.js']
 ];
 const names=new Map([['three.module.js','Three'],...files.map(([name,path])=>[path.split('/').pop(),name])]);
 const modules=files.map(([name,path])=>{

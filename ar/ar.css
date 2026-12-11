@@ -1,63 +1,75 @@
-body[data-ar]{min-height:100svh}
-/* No.001 landing styles, scoped away from the Cathedral viewer. */
-body[data-surface=landing]{color-scheme:light;font:16px system-ui,sans-serif;background:#f4efe6;color:#33271e}
-#intro{min-height:100svh;padding:2rem 1.25rem;display:grid;place-content:center;text-align:center;justify-items:center;width:auto;max-width:none;margin:0;gap:0;grid-template-rows:none}
-#intro .brand{font-size:.72rem;font-weight:750;letter-spacing:.23em}
-#intro h1{font:normal clamp(3rem,13vw,6rem)/1 Georgia,serif;margin:.15em 0}
-#intro button{font:inherit;min-height:44px;border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;cursor:pointer}
-#intro button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
-#intro #start{background:#703b2c;color:#fff;margin-top:1rem}
-#intro #error{font-size:.93rem;max-width:28rem;min-height:3em}
-#viewer{position:fixed;inset:0;width:100%;max-width:none;padding:0;display:block;min-height:0}
-#exhibit-heading{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:16px;pointer-events:none}
-#exhibit-heading h1{font-size:clamp(1.45rem,4vw,2.4rem)}
-body[data-surface=ar] #exhibit-heading{display:none}
-#camera,#studio{position:absolute;inset:0;border:0;border-radius:0;overflow:hidden}
-#camera{isolation:isolate;background:#26251f;z-index:0}
-#camera video{object-fit:fill!important}
-#camera canvas{z-index:1;touch-action:manipulation}
-#camera>div{pointer-events:none}
-body[data-surface=ar] #studio{pointer-events:none;background:none;z-index:2;min-height:0}
-body[data-surface=ar] #studio canvas{visibility:hidden}
-body[data-surface=ar] #studio #portal-fade{background:#f8e5bbbd}
-body[data-surface=explore] #camera{display:none}
-#dock{position:absolute;z-index:5;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:none}
-#dock button,#context-hint{pointer-events:auto}
-#dock .experience,#dock footer,#dock .mode-controls{width:fit-content;max-width:100%}
-#dock footer{gap:7px}
-#dock footer p{display:none}
-#dock #discovery>p{display:none}
-body[data-surface=ar] #dock footer .buttons{display:none}
-body[data-surface=ar] #dock[data-ready=false] #cathedral-controls,
-body[data-surface=ar] #dock[data-ready=false] #clock-controls{visibility:hidden}
-#exit{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
-#status{position:absolute;z-index:4;top:15%;left:50%;transform:translateX(-50%);background:#fff0d6;color:#483723;border-radius:12px;padding:8px 12px;width:max-content;max-width:85vw;margin:0;text-align:center;pointer-events:none}
-#guide{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:15px;z-index:3;pointer-events:none;text-align:center}
-.scan-frame{width:min(72vw,55vh * var(--target-aspect, 1.40952381),440px);aspect-ratio:var(--target-aspect,1.40952381);border:1px solid #fff2d6c9;border-radius:13px;overflow:hidden;position:relative;box-shadow:0 0 0 100vmax #16130e34}
-.scan-frame span{height:1px;background:#ffe5a7;box-shadow:0 0 9px #fff3cc;position:absolute;left:8%;right:8%;animation:scan 3.2s ease-in-out infinite}
-@keyframes scan{0%,100%{top:12%;opacity:.4}50%{top:88%;opacity:.9}}
-.scan-copy{z-index:1;background:#251c15d9;color:#fff4db;padding:10px 15px;border-radius:12px}
-.scan-copy h2{margin:0 0 5px;font-size:1.26rem}
-.scan-copy p{margin:3px 0;font: .84rem/1.35 system-ui}
-#gesture-guide{position:absolute;z-index:4;top:25%;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none;width:max-content;max-width:90vw}
-#gesture-guide span{background:#fff2d6;color:#513622;padding:8px;border-radius:9px;font: .78rem system-ui}
-@media(min-width:650px){#dock{left:50%;right:auto;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);align-items:center}}
-@media(prefers-reduced-motion:reduce){.scan-frame span{animation:none;top:50%}}
-#gesture-guide>div{background:#fff2d6;color:#513622;padding:8px;border-radius:9px;text-align:center}
-#gesture-guide span{display:block;padding:1px}
-#gesture-guide svg{display:block;width:60px;height:34px;margin:auto;fill:none;stroke:#8b6538;stroke-width:2}
-.gesture-drag{animation:drag-guide 1.8s ease-in-out infinite}
-.gesture-pinch-left{animation:pinch-left 1.8s ease-in-out infinite}
-.gesture-pinch-right{animation:pinch-right 1.8s ease-in-out infinite}
-@keyframes drag-guide{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}
-@keyframes pinch-left{50%{transform:translateX(-6px)}}
-@keyframes pinch-right{50%{transform:translateX(6px)}}
-@media(prefers-reduced-motion:reduce){#gesture-guide circle{animation:none}}
-#guide:not([hidden]){animation:scan-reveal .20s ease-out both}
-@keyframes scan-reveal{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#guide:not([hidden]){animation:none}}
-#dock #recommended-action{flex:none}
-body[data-surface=ar] #dock[data-ready=false] #recommended-action{visibility:hidden}
-body[data-surface=explore] #viewer{display:grid;grid-template-rows:minmax(0,1fr) auto}
-body[data-surface=explore] #studio{position:relative;min-height:0;grid-row:1}
-body[data-surface=explore] #dock{position:relative;inset:auto;transform:none;width:auto;max-width:none;grid-row:2;padding:8px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+:root{color-scheme:light;font:16px system-ui,sans-serif;background:#f4efe6;color:#33271e}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+#intro{min-height:100svh;padding:2rem 1.25rem;display:grid;place-content:center;text-align:center;justify-items:center}
+.brand{font-size:.72rem;font-weight:750;letter-spacing:.23em}
+h1{font:normal clamp(3rem,13vw,6rem)/1 Georgia,serif;margin:.15em 0}
+button{font:inherit;min-height:44px;border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;cursor:pointer}
+button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
+#start{background:#703b2c;color:#fff;margin-top:1rem}
+#error{font-size:.93rem;max-width:28rem;min-height:3em}
+#experience,#camera{position:fixed;inset:0;overflow:hidden}
+#experience{background:#14120f;color:white}
+#camera{isolation:isolate}#camera video{z-index:0!important}#camera canvas{z-index:1;touch-action:manipulation}
+#camera canvas+div{pointer-events:none}
+#exit{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#221b16dc;color:#fff}
+#guide{position:absolute;z-index:1;pointer-events:none;left:50%;top:46%;transform:translate(-50%,-50%);width:min(82vw,410px);display:grid;justify-items:center;gap:12px;opacity:0;visibility:hidden;transition:opacity 160ms ease-out,visibility 0s linear 160ms}
+#guide.is-scanning{opacity:1;visibility:visible;transition-delay:0s}
+.scan-frame{position:relative;width:min(100%,52svh);aspect-ratio:65/42;border:1px solid #fff9;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #221b1652}
+.scan-frame::before,.scan-frame::after{content:"";position:absolute;inset:0;border-radius:inherit;background:
+  linear-gradient(#e6a862,#e6a862) left top/20px 2px,
+  linear-gradient(#e6a862,#e6a862) right top/20px 2px,
+  linear-gradient(#e6a862,#e6a862) left top/2px 20px,
+  linear-gradient(#e6a862,#e6a862) right top/2px 20px;background-repeat:no-repeat;opacity:.86}
+.scan-frame::after{transform:rotate(180deg)}
+.scan-line{position:absolute;left:8%;right:8%;top:24%;height:1px;background:linear-gradient(90deg,transparent,#ffe0ac,transparent);opacity:.72}
+#guide.is-scanning .scan-line{animation:scan-sweep 2.8s ease-in-out infinite alternate}
+@keyframes scan-sweep{to{top:76%;opacity:.45}}
+.scan-copy{max-width:100%;padding:.55rem .85rem;border-radius:14px;background:#221b16dc;text-align:center;color:#fff8eb}
+.scan-copy h2{margin:0 0 .25rem;font:normal clamp(1.05rem,4vw,1.3rem)/1.15 Georgia,serif}
+.scan-copy p{margin:0;font-size:clamp(.75rem,3.2vw,.875rem);line-height:1.35}
+@media (max-height:490px) and (orientation:landscape){
+  #guide{top:43%;width:min(77vw,620px);grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .scan-frame{width:min(34vw,58svh)}
+}
+@media (prefers-reduced-motion:reduce){
+  #guide{transition:none}
+  #guide.is-scanning .scan-line{animation:none}
+}
+#status{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 55px);left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;text-align:center;margin:0;padding:.5rem .85rem;border-radius:18px;background:#221b16db;pointer-events:none}
+#status:empty{display:none}
+#seasons{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#221b16dc;border-radius:30px}
+#seasons button{font-size:.87rem;padding:.45rem .71rem;background:transparent;color:#fff}
+#seasons button[aria-pressed=true]{background:#f4efe6;color:#33271e}
+
+#sound{position:absolute;z-index:2;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;background:#221b16dc;color:#fff}
+#sound[aria-pressed=true] .sound-off,#sound[aria-pressed=false] .sound-waves{display:none}
+
+#explore-view{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 37%,#fff5df,#ccb398);touch-action:none}
+#explore-view canvas{display:block;width:100%;height:100%;touch-action:none}
+#mode-controls{position:absolute;z-index:2;display:flex;justify-content:center;gap:6px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 55px);left:50%;transform:translateX(-50%);white-space:nowrap}
+#mode-controls button{background:#221b16dc;color:#fff}
+#mode-controls:has(>button:not([hidden]))~#status{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}
+
+#explore-hint{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:min(270px,calc(100vw - 32px));padding:12px 42px 12px 14px;border:1px solid #d5b68f;border-radius:12px;background:#fff3dc;color:#39291f;box-shadow:0 4px 14px #221b1640;white-space:normal;pointer-events:none}
+#explore-hint::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff3dc}
+#explore-hint strong{font:normal 1.15rem/1.2 Georgia,serif}
+#explore-hint p{margin:.35rem 0 0;font-size:.85rem;line-height:1.35}
+#mode-controls #dismiss-explore-hint{position:absolute;top:0;right:0;width:44px;min-height:44px;padding:0;background:transparent;color:#703b2c;font-size:1.35rem;pointer-events:auto}
+#mode-controls #explore{background:#fff3dc;color:#39291f;border-color:#e5bc7b;font-weight:650}
+#explore.has-hint{outline:2px solid #f3cb95;outline-offset:3px;animation:explore-pulse 1.8s ease-in-out infinite}
+@keyframes explore-pulse{50%{outline-offset:6px;outline-color:#f3cb9570}}
+#gesture-guide{position:absolute;z-index:1;top:max(68px,calc(env(safe-area-inset-top) + 60px));left:50%;transform:translateX(-50%);display:flex;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid #d5b68f;border-radius:12px;background:#fff3dc;color:#39291f;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 220ms ease-out,visibility 0s linear 220ms}
+#gesture-guide.is-visible{opacity:1;visibility:visible;transition-delay:0s}
+#gesture-guide div{display:grid;justify-items:center;gap:4px;text-align:center;font-size:.85rem;line-height:1.25}
+#gesture-guide svg{width:64px;height:36px;max-width:100%;stroke:#703b2c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#gesture-guide circle{fill:#e6a862;stroke:#703b2c}
+#gesture-guide.is-visible .gesture-drag{animation:gesture-drag 1.4s ease-in-out infinite alternate}
+#gesture-guide.is-visible .gesture-pinch-left{animation:gesture-pinch-left 1.4s ease-in-out infinite alternate}
+#gesture-guide.is-visible .gesture-pinch-right{animation:gesture-pinch-right 1.4s ease-in-out infinite alternate}
+@keyframes gesture-drag{from{transform:translateX(-15px)}to{transform:translateX(15px)}}
+@keyframes gesture-pinch-left{to{transform:translateX(-10px)}}
+@keyframes gesture-pinch-right{to{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){
+  #explore.has-hint,#gesture-guide.is-visible circle{animation:none}
+  #gesture-guide{transition:none}
+}

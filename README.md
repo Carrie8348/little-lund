@@ -1,30 +1,41 @@
-# LITTLE LUND · No.002 — The Cathedral
-## V0.3 — The Hidden Astronomical Clock
+# LITTLE LUND · No.001 — The Library
 
-Extract the ZIP and open **Preview.html** in a WebGL-enabled desktop or mobile browser. The preview bundles Three.js, controls, geometry, styling and lighting inline and makes no network requests. Desktop controls are drag, scroll, and the zoom buttons. On touch, drag with one finger and pinch with two. Reset View restores the opening camera angle. With the viewport focused, arrow keys orbit and plus/minus zoom.
+Phase 01 interactive Three.js prototype · V0.4.1
 
-Click a tower or **Ring the Bells** for a peal. Choose **Dawn**, **Noon**, **Dusk** or **Midnight** manually, or use **Play a Day** for one 30-second pass. **Stop Day** or a manual time selection cancels the automatic sequence. The sound toggle remembers the setting where the browser supports storage for local files. Sound is activated by a click or tap on an experience control.
+## Open the preview
 
-After the first bell peal, look for the warm glow at the west entrance or **Discover the Clock**. **Bring Time to Life** starts the 18-second performance. **Replay Performance** restarts it. **Back to Cathedral** restores the previous time-of-day selection, camera and mute setting. Entering the clock ends any running **Play a Day** cycle at its current time.
+Extract the ZIP contents directly into `/Users/hicarrie/Downloads/little-lund`. Open **Preview.html** in a WebGL-enabled browser. The standalone preview works offline and needs no server, dependency installation, or account.
 
-## Source and coordinates
+Choose a season, then click the building or **Wake me up** after the entrance animation. Drag to orbit and scroll or pinch to zoom. **Day / Dusk**, **Transparent Preview**, **Replay Experience**, and **Reset View** help test the scene.
 
-- `src/cathedral.js` builds the complete procedural exterior, display base and component hierarchy with Three.js.
-- `src/preview.js` implements the studio, camera controls, tower picking and day playback.
-- `src/time.js` implements the local effects and lighting transitions.
-- `src/audio.js` synthesizes bell, environmental, organ and mechanical sounds.
-- `src/clock.js` builds the standalone clock and contains its mechanical timeline.
-- `src/entrance.js` adds portal hinges, light and the interactive entrance without editing the cathedral source.
-- `index.html` and `style.css` are the editable page template.
-- `vendor/three/` contains the local Three.js and OrbitControls modules and MIT license.
-- `npm run build` regenerates Preview.html using Node.js alone. There is no dependency installation step.
+## Edit the source
 
-The root is centered horizontally on the display base. Its origin is the underside of the base at **Y = 0**. Up is **+Y**, west and the main entrance face **+Z**, east and the apse face **−Z**, south is **+X**. The building footprint sits at **Y = 0.46**. The camera, floor and studio lights live outside the collectible root so an eventual AR implementation can attach just the collectible.
+Edit `index.html`, `style.css`, and the modules in `src/`. With Python 3, run `python3 -m http.server 4173 --bind 127.0.0.1` from the project directory and open [the local server](http://127.0.0.1:4173/). Alternatively run `node build-preview.mjs` to regenerate the double-clickable HTML. The static source uses relative paths and can later be hosted from a GitHub Pages project subdirectory.
 
-Tower bell pivots and a pigeon origin are named nodes. Doors, arch openings, roofs and major exterior volumes are individually named in the hierarchy. Window inserts use a dedicated material within the openings. Pigeons, bells, mist, wave rings, moon and stars are children of the collectible root. The CSS studio gradient and the shadow floor are preview-only.
+| Module | Responsibility |
+| --- | --- |
+| `studio.js`, `preview.js` | Alpha renderer, lighting, camera controls, and preview UI |
+| `miniature.js`, `library.js` | Ground anchor, scene assembly, and the library geometry |
+| `art.js`, `ivy.js` | Procedural shapes, materials, instancing, vines and leaves |
+| `seasons.js`, `decorations.js`, `particles.js` | Stockholm season selection, seasonal styles, objects and effects |
+| `awakening.js` | Discovery, emergence, sleep, progressive lighting, replay |
 
-See **CLOCK-REFERENCES.md** for sources and artistic interpretation, and **VERIFICATION.md** for test notes.
+The Three.js r160 dependency and its MIT license are included under `vendor/three/`. All miniature artwork is generated from code.
 
-## Phase 02 WebAR
+## Phase 03 · WebAR integration
 
-Open **ar/** on a local web server or future HTTPS host. See **DEPLOYMENT.md** for the approved A6 test postcard, target compiler and independent No.002 upload path. The approved V0.3 cathedral and clock are shared by the AR camera, Explore in 3D and the standalone preview.
+The WebAR entry point is `ar/index.html`. Serve the project root on HTTPS, or use [localhost](http://127.0.0.1:4173/ar/) for a desktop development test. From the project root, run `python3 -m http.server 4173 --bind 127.0.0.1` for localhost. Keep relative paths intact when testing on GitHub Pages. There are no CDN runtime dependencies. The regular `Preview.html` still opens directly and needs no server.
+
+The print and scan target is the approved borderless photograph, stored byte-for-byte as `ar/assets/postcard-front.png`. The AR page loads its compiled target at `ar/assets/targets.mind`. The accompanying `target-lock.json` records the SHA-256 hashes, dimensions and detected features. Print or display the supplied PNG at its original aspect ratio.
+
+On HTTPS, start AR, grant camera access and scan the final postcard. Verify the reveal, tap to wake, switch through all four seasons, move the card, remove it from the frame, reintroduce it and exit. Start a second time to verify camera release and a fresh session.
+
+## Seasonal soundscape
+
+Use the speaker button in the camera view to turn sound on or off. The sound design, licensing and verification are documented in [ar/AUDIO.md](ar/AUDIO.md).
+
+## Test sound from the offline preview
+
+Open **Preview.html** directly in Chrome. The speaker at the upper left of the 3D view toggles sound and remembers your preference when local browser storage is available. Click **Replay Experience** with sound on to hear the emergence cue after the browser unlocks audio. Then click **Wake me up** and wait for an intermittent seasonal sound, or select a different season to hear the transition cue. Reduced-motion mode skips the emergence animation and its cue.
+
+The offline preview embeds the existing sound engine and needs no camera, tracking, server or internet connection. Chrome showed its Audio playing indicator on the actual local Preview.html after Replay Experience.
