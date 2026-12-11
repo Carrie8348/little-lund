@@ -1,12 +1,41 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Library · Little Lund</title><link rel="stylesheet" href="./style.css">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LITTLE LUND — No.002 The Cathedral</title>
+<link rel="stylesheet" href="./style.css">
 </head>
-<body><main><header><p class="brand">LITTLE LUND · NO.001</p><h1>The Library</h1><p>One postcard. Four seasons.</p></header>
-<section class="studio" aria-label="Interactive miniature of Lund University Library"><div id="view"></div><button id="preview-sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound on">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
-</svg></button>
-<p id="status" role="status">Preparing the miniature…</p><p class="hint">Drag to rotate · Scroll or pinch to zoom</p></section>
-<div class="controls"><div id="seasons" role="group" aria-label="Season"><button data-season="spring">Spring</button><button data-season="summer">Summer</button><button data-season="autumn">Autumn</button><button data-season="winter">Winter / Christmas</button></div>
-<div role="group" aria-label="Preview controls"><button id="wake">Wake me up</button><button id="dusk" aria-pressed="false">Day / Dusk</button><button id="transparent" aria-pressed="false">Transparent Preview</button><button id="replay">Replay Experience</button><button id="reset">Reset View</button></div></div></main>
-<script type="module" src="./src/preview.js"></script></body></html>
+<body>
+<main>
+<header><p>LITTLE LUND <span>No.002</span></p><h1>The Cathedral</h1><p class="place">Lunds domkyrka · The Bells of Time</p></header>
+<section id="studio" aria-label="Interactive cathedral miniature"><div id="portal-fade" aria-hidden="true"></div></section>
+<div id="dock">
+<div id="recommended-action" hidden>
+<aside id="context-hint" hidden aria-live="polite">
+<button type="button" aria-label="Dismiss hint">×</button><strong></strong><p></p>
+</aside>
+<span class="guidance-arrow" aria-hidden="true"></span>
+<div id="recommended-button"></div>
+</div>
+<section id="cathedral-controls" class="experience" aria-label="The Bells of Time">
+<button id="ring">Ring the Bells</button>
+<div class="times" role="group" aria-label="Time of day">
+<button data-time="dawn">Dawn</button><button data-time="noon" aria-pressed="true">Noon</button>
+<button data-time="dusk">Dusk</button><button data-time="midnight">Midnight</button>
+</div>
+<button id="play" aria-pressed="false">Play a Day</button>
+<div id="discovery" hidden><button id="discover">Discover the Clock</button></div>
+</section>
+<section id="clock-controls" class="experience" aria-label="Astronomical clock" hidden>
+<button id="perform">Bring Time to Life</button>
+<button id="replay" hidden>Replay Performance</button>
+<button id="back">Back to Cathedral</button>
+</section>
+<footer><button id="sound" aria-label="Sound on" aria-pressed="true">Sound on</button>
+<p>Drag to rotate · Scroll or pinch to zoom</p><div class="buttons"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset View</button></div></footer>
+</div>
+</main>
+<script type="module" src="./src/preview.js"></script>
+</body>
+</html>

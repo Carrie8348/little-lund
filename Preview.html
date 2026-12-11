@@ -1,20 +1,110 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Library · Little Lund</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4efe6;color:#33271e;font:15px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:20px clamp(12px,4vw,48px) 24px}header{text-align:center}header p{margin:5px 0 12px}.brand{font-size:11px;font-weight:750;letter-spacing:.23em}h1{font:normal clamp(38px,7vw,72px)/.95 Georgia,serif;margin:8px 0}.studio{position:relative;overflow:hidden;height:clamp(340px,63vh,660px);border:1px solid #6b534824;border-radius:22px;background:radial-gradient(ellipse at 50% 37%,#fff5df,#ccb398)}.studio.dusk{background:radial-gradient(ellipse at center,#65576c,#272738);color:#fff}.studio.checker{color:#33271e;background:conic-gradient(#d3c9bc 25%,#eee6da 0 50%,#d3c9bc 0 75%,#eee6da 0) 0 0/24px 24px}#view,canvas{width:100%;height:100%;display:block;touch-action:none}#status,.hint{position:absolute;bottom:0;pointer-events:none;margin:0;padding:12px;font-size:12px}#status{left:0;font-weight:700}.hint{right:0}.controls{display:grid;gap:7px;margin-top:12px}.controls div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}button{background:#fffcf6;color:#39291f;border:1px solid #c8b7a3;border-radius:100px;padding:0 15px;min-height:44px;font:inherit;cursor:pointer}button[aria-pressed=true],#wake:not(:disabled){background:#703b2c;color:#fff;border-color:#703b2c}button:disabled{opacity:.52}button:focus-visible{outline:2px solid #156a62;outline-offset:2px}@media(max-width:480px){main{padding-top:12px}.studio{height:clamp(340px,52vh,500px)}button{padding:0 10px;font-size:13px}.hint{font-size:10px}}
-
-#preview-sound{position:absolute;z-index:2;left:12px;top:12px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#221b16dc;color:#fff;border-color:transparent}
-#preview-sound[aria-pressed=true] .sound-off,#preview-sound[aria-pressed=false] .sound-waves{display:none}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LITTLE LUND — No.002 The Cathedral</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#332c25;background:#ece4d6;font-family:Georgia,serif}
+main{width:min(100%,1080px);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto minmax(320px,1fr) auto;padding:clamp(14px,3vw,34px);gap:12px}
+header{padding:0 4px} header p,footer p{margin:0}
+header p:first-child{font:600 .76rem system-ui;letter-spacing:.23em}
+header span{margin-left:.5em;color:#766147}
+h1{font-size:clamp(2rem,5vw,3.8rem);font-weight:400;line-height:1;margin:.16em 0}
+.place{color:#65574a;font-size:.95rem}
+#studio{position:relative;min-height:320px;overflow:hidden;border:1px solid #c9bba7;border-radius:20px;background:radial-gradient(ellipse at 48% 34%,#fffcf4 6%,#ede2d1 67%,#d9c9b3)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font: .8rem system-ui}
+.buttons{display:flex;gap:6px}
+button{color:inherit;background:#f8f2e6;border:1px solid #b9a58b;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font:inherit;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:2px solid #73532d;outline-offset:-3px}
+#studio > p{padding:20px}
+main{grid-template-rows:auto minmax(320px,1fr) auto auto}
+#studio{background:radial-gradient(ellipse at 48% 34%,var(--sky,#fffcf4) 6%,var(--horizon,#ede2d1) 89%)}
+.experience,.times{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.experience{font: .84rem system-ui;gap:8px}
+#ring{background:#533c29;color:#fff4db;border-color:#533c29;font-weight:650}
+#ring[aria-busy=true]{background:#765733}
+.times button[aria-pressed=true],#play[aria-pressed=true]{background:#e2c99e;border-color:#9a774e}
+#sound{margin-left:auto}
+@media(max-width:620px){.times{order:1;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}.times button{padding-inline:3px}}
+[hidden]{display:none!important}
+#portal-fade{position:absolute;inset:0;pointer-events:none;z-index:2;background:#f8e5bb;opacity:0}
+#discovery{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#discovery p{font:italic .95rem Georgia,serif;color:#715132;margin:0}
+#discover,#perform{background:#65482f;color:#fff4db;border-color:#65482f;font-weight:650}
+#sound{margin-left:0}
+footer .buttons{margin-left:auto}
+@media (max-width:620px){#discovery{width:100%;order:2;justify-content:space-between}}
+#context-hint{position:absolute;z-index:4;bottom:calc(100% + 9px);left:0;max-width:min(315px,88vw);padding:10px 38px 10px 13px;background:#fff2d6;color:#473523;border:1px solid #c9a56d;border-radius:12px;box-shadow:0 6px 18px #24170e24}
+#context-hint p{white-space:pre-line;margin:.22em 0 0;font: .84rem/1.35 system-ui}
+#context-hint button{position:absolute;right:2px;top:2px;border:0;background:transparent;min-width:36px;min-height:36px;font-size:1.15rem}
+@keyframes golden-hint{50%{box-shadow:0 0 0 5px #efbb5963}}
+#perform{background:#f8e8c1;color:#412b18;border-color:#dbb873}
+#ring.after-discovery{background:#f8f2e6;color:#332c25;border-color:#b9a58b}
+button.has-hint{background:#f8e8c1!important;color:#412b18!important;border-color:#dbb873!important;animation:golden-hint 2.25s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){button.has-hint{animation:none}}
+body:not([data-ar]) main{position:relative}
+body:not([data-ar]) #context-hint{bottom:132px;left:clamp(20px,4vw,48px)}
+/* Keep the recommended action and its pointer in the same centered column. */
+body:not([data-ar]) main{grid-template-rows:auto minmax(320px,1fr) auto}
+body:not([data-ar]) #dock{display:grid;gap:8px}
+#recommended-action{display:grid;justify-items:center;justify-self:center;align-self:center;gap:4px;width:min(100%,320px);margin:0 auto 4px;pointer-events:none}
+#recommended-action #context-hint{position:relative;inset:auto;max-width:100%;width:100%;text-align:center;pointer-events:auto}
+#recommended-action #context-hint p{line-height:1.28}
+#recommended-button:empty,.guidance-arrow{display:none}
+#recommended-action.has-action .guidance-arrow{display:block;width:13px;height:13px;border:solid #a66c20;border-width:0 3px 3px 0;transform:rotate(45deg);margin:1px 0 4px;animation:guidance-down 1.65s ease-in-out infinite}
+#recommended-button button{min-height:55px;min-width:170px;padding:0 20px;font:700 1.05rem system-ui;pointer-events:auto}
+@keyframes guidance-down{50%{transform:translateY(3px) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){#recommended-action.has-action .guidance-arrow{animation:none}}
+@media(max-height:500px){
+  #recommended-action{gap:2px;margin-bottom:2px}
+  #recommended-action #context-hint{padding-block:5px}
+  #recommended-button button{min-height:49px}
+}
+body:not([data-ar]) #studio>canvas{position:absolute;inset:0}
+@media(min-height:580px){
+  body:not([data-ar]) main{height:100svh;grid-template-rows:auto minmax(0,1fr) auto}
+  body:not([data-ar]) #studio{min-height:0}
+}
+@media(max-height:760px){
+  body:not([data-ar]) main{padding-block:14px;gap:8px}
+  body:not([data-ar]) h1{font-size:clamp(1.8rem,5vw,2.7rem)}
+}
 
 </style>
 </head>
-<body><main><header><p class="brand">LITTLE LUND · NO.001</p><h1>The Library</h1><p>One postcard. Four seasons.</p></header>
-<section class="studio" aria-label="Interactive miniature of Lund University Library"><div id="view"></div><button id="preview-sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound on">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M3 9h4l5-4v14l-5-4H3z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
-</svg></button>
-<p id="status" role="status">Preparing the miniature…</p><p class="hint">Drag to rotate · Scroll or pinch to zoom</p></section>
-<div class="controls"><div id="seasons" role="group" aria-label="Season"><button data-season="spring">Spring</button><button data-season="summer">Summer</button><button data-season="autumn">Autumn</button><button data-season="winter">Winter / Christmas</button></div>
-<div role="group" aria-label="Preview controls"><button id="wake">Wake me up</button><button id="dusk" aria-pressed="false">Day / Dusk</button><button id="transparent" aria-pressed="false">Transparent Preview</button><button id="replay">Replay Experience</button><button id="reset">Reset View</button></div></div></main>
+<body>
+<main>
+<header><p>LITTLE LUND <span>No.002</span></p><h1>The Cathedral</h1><p class="place">Lunds domkyrka · The Bells of Time</p></header>
+<section id="studio" aria-label="Interactive cathedral miniature"><div id="portal-fade" aria-hidden="true"></div></section>
+<div id="dock">
+<div id="recommended-action" hidden>
+<aside id="context-hint" hidden aria-live="polite">
+<button type="button" aria-label="Dismiss hint">×</button><strong></strong><p></p>
+</aside>
+<span class="guidance-arrow" aria-hidden="true"></span>
+<div id="recommended-button"></div>
+</div>
+<section id="cathedral-controls" class="experience" aria-label="The Bells of Time">
+<button id="ring">Ring the Bells</button>
+<div class="times" role="group" aria-label="Time of day">
+<button data-time="dawn">Dawn</button><button data-time="noon" aria-pressed="true">Noon</button>
+<button data-time="dusk">Dusk</button><button data-time="midnight">Midnight</button>
+</div>
+<button id="play" aria-pressed="false">Play a Day</button>
+<div id="discovery" hidden><button id="discover">Discover the Clock</button></div>
+</section>
+<section id="clock-controls" class="experience" aria-label="Astronomical clock" hidden>
+<button id="perform">Bring Time to Life</button>
+<button id="replay" hidden>Replay Performance</button>
+<button id="back">Back to Cathedral</button>
+</section>
+<footer><button id="sound" aria-label="Sound on" aria-pressed="true">Sound on</button>
+<p>Drag to rotate · Scroll or pinch to zoom</p><div class="buttons"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="reset">Reset View</button></div></footer>
+</div>
+</main>
 <script>
 (()=>{
 'use strict';
@@ -54548,2387 +54638,1451 @@ class OrbitControls extends EventDispatcher {
 
 return {OrbitControls};
 })();
-const GeometryTools=(()=>{
-const {
-	BufferAttribute,
-	BufferGeometry,
-	Float32BufferAttribute,
-	InstancedBufferAttribute,
-	InterleavedBuffer,
-	InterleavedBufferAttribute,
-	TriangleFanDrawMode,
-	TriangleStripDrawMode,
-	TrianglesDrawMode,
-	Vector3,
-}=Three;
-
-function computeMikkTSpaceTangents( geometry, MikkTSpace, negateSign = true ) {
-
-	if ( ! MikkTSpace || ! MikkTSpace.isReady ) {
-
-		throw new Error( 'BufferGeometryUtils: Initialized MikkTSpace library required.' );
-
-	}
-
-	if ( ! geometry.hasAttribute( 'position' ) || ! geometry.hasAttribute( 'normal' ) || ! geometry.hasAttribute( 'uv' ) ) {
-
-		throw new Error( 'BufferGeometryUtils: Tangents require "position", "normal", and "uv" attributes.' );
-
-	}
-
-	function getAttributeArray( attribute ) {
-
-		if ( attribute.normalized || attribute.isInterleavedBufferAttribute ) {
-
-			const dstArray = new Float32Array( attribute.count * attribute.itemSize );
-
-			for ( let i = 0, j = 0; i < attribute.count; i ++ ) {
-
-				dstArray[ j ++ ] = attribute.getX( i );
-				dstArray[ j ++ ] = attribute.getY( i );
-
-				if ( attribute.itemSize > 2 ) {
-
-					dstArray[ j ++ ] = attribute.getZ( i );
-
-				}
-
-			}
-
-			return dstArray;
-
-		}
-
-		if ( attribute.array instanceof Float32Array ) {
-
-			return attribute.array;
-
-		}
-
-		return new Float32Array( attribute.array );
-
-	}
-
-	// MikkTSpace algorithm requires non-indexed input.
-
-	const _geometry = geometry.index ? geometry.toNonIndexed() : geometry;
-
-	// Compute vertex tangents.
-
-	const tangents = MikkTSpace.generateTangents(
-
-		getAttributeArray( _geometry.attributes.position ),
-		getAttributeArray( _geometry.attributes.normal ),
-		getAttributeArray( _geometry.attributes.uv )
-
-	);
-
-	// Texture coordinate convention of glTF differs from the apparent
-	// default of the MikkTSpace library; .w component must be flipped.
-
-	if ( negateSign ) {
-
-		for ( let i = 3; i < tangents.length; i += 4 ) {
-
-			tangents[ i ] *= - 1;
-
-		}
-
-	}
-
-	//
-
-	_geometry.setAttribute( 'tangent', new BufferAttribute( tangents, 4 ) );
-
-	if ( geometry !== _geometry ) {
-
-		geometry.copy( _geometry );
-
-	}
-
-	return geometry;
-
-}
-
-/**
- * @param  {Array<BufferGeometry>} geometries
- * @param  {Boolean} useGroups
- * @return {BufferGeometry}
- */
-function mergeGeometries( geometries, useGroups = false ) {
-
-	const isIndexed = geometries[ 0 ].index !== null;
-
-	const attributesUsed = new Set( Object.keys( geometries[ 0 ].attributes ) );
-	const morphAttributesUsed = new Set( Object.keys( geometries[ 0 ].morphAttributes ) );
-
-	const attributes = {};
-	const morphAttributes = {};
-
-	const morphTargetsRelative = geometries[ 0 ].morphTargetsRelative;
-
-	const mergedGeometry = new BufferGeometry();
-
-	let offset = 0;
-
-	for ( let i = 0; i < geometries.length; ++ i ) {
-
-		const geometry = geometries[ i ];
-		let attributesCount = 0;
-
-		// ensure that all geometries are indexed, or none
-
-		if ( isIndexed !== ( geometry.index !== null ) ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.' );
-			return null;
-
-		}
-
-		// gather attributes, exit early if they're different
-
-		for ( const name in geometry.attributes ) {
-
-			if ( ! attributesUsed.has( name ) ) {
-
-				console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.' );
-				return null;
-
-			}
-
-			if ( attributes[ name ] === undefined ) attributes[ name ] = [];
-
-			attributes[ name ].push( geometry.attributes[ name ] );
-
-			attributesCount ++;
-
-		}
-
-		// ensure geometries have the same number of attributes
-
-		if ( attributesCount !== attributesUsed.size ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '. Make sure all geometries have the same number of attributes.' );
-			return null;
-
-		}
-
-		// gather morph attributes, exit early if they're different
-
-		if ( morphTargetsRelative !== geometry.morphTargetsRelative ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '. .morphTargetsRelative must be consistent throughout all geometries.' );
-			return null;
-
-		}
-
-		for ( const name in geometry.morphAttributes ) {
-
-			if ( ! morphAttributesUsed.has( name ) ) {
-
-				console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '.  .morphAttributes must be consistent throughout all geometries.' );
-				return null;
-
-			}
-
-			if ( morphAttributes[ name ] === undefined ) morphAttributes[ name ] = [];
-
-			morphAttributes[ name ].push( geometry.morphAttributes[ name ] );
-
-		}
-
-		if ( useGroups ) {
-
-			let count;
-
-			if ( isIndexed ) {
-
-				count = geometry.index.count;
-
-			} else if ( geometry.attributes.position !== undefined ) {
-
-				count = geometry.attributes.position.count;
-
-			} else {
-
-				console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index ' + i + '. The geometry must have either an index or a position attribute' );
-				return null;
-
-			}
-
-			mergedGeometry.addGroup( offset, count, i );
-
-			offset += count;
-
-		}
-
-	}
-
-	// merge indices
-
-	if ( isIndexed ) {
-
-		let indexOffset = 0;
-		const mergedIndex = [];
-
-		for ( let i = 0; i < geometries.length; ++ i ) {
-
-			const index = geometries[ i ].index;
-
-			for ( let j = 0; j < index.count; ++ j ) {
-
-				mergedIndex.push( index.getX( j ) + indexOffset );
-
-			}
-
-			indexOffset += geometries[ i ].attributes.position.count;
-
-		}
-
-		mergedGeometry.setIndex( mergedIndex );
-
-	}
-
-	// merge attributes
-
-	for ( const name in attributes ) {
-
-		const mergedAttribute = mergeAttributes( attributes[ name ] );
-
-		if ( ! mergedAttribute ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the ' + name + ' attribute.' );
-			return null;
-
-		}
-
-		mergedGeometry.setAttribute( name, mergedAttribute );
-
-	}
-
-	// merge morph attributes
-
-	for ( const name in morphAttributes ) {
-
-		const numMorphTargets = morphAttributes[ name ][ 0 ].length;
-
-		if ( numMorphTargets === 0 ) break;
-
-		mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
-		mergedGeometry.morphAttributes[ name ] = [];
-
-		for ( let i = 0; i < numMorphTargets; ++ i ) {
-
-			const morphAttributesToMerge = [];
-
-			for ( let j = 0; j < morphAttributes[ name ].length; ++ j ) {
-
-				morphAttributesToMerge.push( morphAttributes[ name ][ j ][ i ] );
-
-			}
-
-			const mergedMorphAttribute = mergeAttributes( morphAttributesToMerge );
-
-			if ( ! mergedMorphAttribute ) {
-
-				console.error( 'THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the ' + name + ' morphAttribute.' );
-				return null;
-
-			}
-
-			mergedGeometry.morphAttributes[ name ].push( mergedMorphAttribute );
-
-		}
-
-	}
-
-	return mergedGeometry;
-
-}
-
-/**
- * @param {Array<BufferAttribute>} attributes
- * @return {BufferAttribute}
- */
-function mergeAttributes( attributes ) {
-
-	let TypedArray;
-	let itemSize;
-	let normalized;
-	let gpuType = - 1;
-	let arrayLength = 0;
-
-	for ( let i = 0; i < attributes.length; ++ i ) {
-
-		const attribute = attributes[ i ];
-
-		if ( attribute.isInterleavedBufferAttribute ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. InterleavedBufferAttributes are not supported.' );
-			return null;
-
-		}
-
-		if ( TypedArray === undefined ) TypedArray = attribute.array.constructor;
-		if ( TypedArray !== attribute.array.constructor ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.' );
-			return null;
-
-		}
-
-		if ( itemSize === undefined ) itemSize = attribute.itemSize;
-		if ( itemSize !== attribute.itemSize ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.' );
-			return null;
-
-		}
-
-		if ( normalized === undefined ) normalized = attribute.normalized;
-		if ( normalized !== attribute.normalized ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.' );
-			return null;
-
-		}
-
-		if ( gpuType === - 1 ) gpuType = attribute.gpuType;
-		if ( gpuType !== attribute.gpuType ) {
-
-			console.error( 'THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.' );
-			return null;
-
-		}
-
-		arrayLength += attribute.array.length;
-
-	}
-
-	const array = new TypedArray( arrayLength );
-	let offset = 0;
-
-	for ( let i = 0; i < attributes.length; ++ i ) {
-
-		array.set( attributes[ i ].array, offset );
-
-		offset += attributes[ i ].array.length;
-
-	}
-
-	const result = new BufferAttribute( array, itemSize, normalized );
-	if ( gpuType !== undefined ) {
-
-		result.gpuType = gpuType;
-
-	}
-
-	return result;
-
-}
-
-/**
- * @param {BufferAttribute}
- * @return {BufferAttribute}
- */
-function deepCloneAttribute( attribute ) {
-
-	if ( attribute.isInstancedInterleavedBufferAttribute || attribute.isInterleavedBufferAttribute ) {
-
-		return deinterleaveAttribute( attribute );
-
-	}
-
-	if ( attribute.isInstancedBufferAttribute ) {
-
-		return new InstancedBufferAttribute().copy( attribute );
-
-	}
-
-	return new BufferAttribute().copy( attribute );
-
-}
-
-/**
- * @param {Array<BufferAttribute>} attributes
- * @return {Array<InterleavedBufferAttribute>}
- */
-function interleaveAttributes( attributes ) {
-
-	// Interleaves the provided attributes into an InterleavedBuffer and returns
-	// a set of InterleavedBufferAttributes for each attribute
-	let TypedArray;
-	let arrayLength = 0;
-	let stride = 0;
-
-	// calculate the length and type of the interleavedBuffer
-	for ( let i = 0, l = attributes.length; i < l; ++ i ) {
-
-		const attribute = attributes[ i ];
-
-		if ( TypedArray === undefined ) TypedArray = attribute.array.constructor;
-		if ( TypedArray !== attribute.array.constructor ) {
-
-			console.error( 'AttributeBuffers of different types cannot be interleaved' );
-			return null;
-
-		}
-
-		arrayLength += attribute.array.length;
-		stride += attribute.itemSize;
-
-	}
-
-	// Create the set of buffer attributes
-	const interleavedBuffer = new InterleavedBuffer( new TypedArray( arrayLength ), stride );
-	let offset = 0;
-	const res = [];
-	const getters = [ 'getX', 'getY', 'getZ', 'getW' ];
-	const setters = [ 'setX', 'setY', 'setZ', 'setW' ];
-
-	for ( let j = 0, l = attributes.length; j < l; j ++ ) {
-
-		const attribute = attributes[ j ];
-		const itemSize = attribute.itemSize;
-		const count = attribute.count;
-		const iba = new InterleavedBufferAttribute( interleavedBuffer, itemSize, offset, attribute.normalized );
-		res.push( iba );
-
-		offset += itemSize;
-
-		// Move the data for each attribute into the new interleavedBuffer
-		// at the appropriate offset
-		for ( let c = 0; c < count; c ++ ) {
-
-			for ( let k = 0; k < itemSize; k ++ ) {
-
-				iba[ setters[ k ] ]( c, attribute[ getters[ k ] ]( c ) );
-
-			}
-
-		}
-
-	}
-
-	return res;
-
-}
-
-// returns a new, non-interleaved version of the provided attribute
-function deinterleaveAttribute( attribute ) {
-
-	const cons = attribute.data.array.constructor;
-	const count = attribute.count;
-	const itemSize = attribute.itemSize;
-	const normalized = attribute.normalized;
-
-	const array = new cons( count * itemSize );
-	let newAttribute;
-	if ( attribute.isInstancedInterleavedBufferAttribute ) {
-
-		newAttribute = new InstancedBufferAttribute( array, itemSize, normalized, attribute.meshPerAttribute );
-
-	} else {
-
-		newAttribute = new BufferAttribute( array, itemSize, normalized );
-
-	}
-
-	for ( let i = 0; i < count; i ++ ) {
-
-		newAttribute.setX( i, attribute.getX( i ) );
-
-		if ( itemSize >= 2 ) {
-
-			newAttribute.setY( i, attribute.getY( i ) );
-
-		}
-
-		if ( itemSize >= 3 ) {
-
-			newAttribute.setZ( i, attribute.getZ( i ) );
-
-		}
-
-		if ( itemSize >= 4 ) {
-
-			newAttribute.setW( i, attribute.getW( i ) );
-
-		}
-
-	}
-
-	return newAttribute;
-
-}
-
-// deinterleaves all attributes on the geometry
-function deinterleaveGeometry( geometry ) {
-
-	const attributes = geometry.attributes;
-	const morphTargets = geometry.morphTargets;
-	const attrMap = new Map();
-
-	for ( const key in attributes ) {
-
-		const attr = attributes[ key ];
-		if ( attr.isInterleavedBufferAttribute ) {
-
-			if ( ! attrMap.has( attr ) ) {
-
-				attrMap.set( attr, deinterleaveAttribute( attr ) );
-
-			}
-
-			attributes[ key ] = attrMap.get( attr );
-
-		}
-
-	}
-
-	for ( const key in morphTargets ) {
-
-		const attr = morphTargets[ key ];
-		if ( attr.isInterleavedBufferAttribute ) {
-
-			if ( ! attrMap.has( attr ) ) {
-
-				attrMap.set( attr, deinterleaveAttribute( attr ) );
-
-			}
-
-			morphTargets[ key ] = attrMap.get( attr );
-
-		}
-
-	}
-
-}
-
-/**
- * @param {BufferGeometry} geometry
- * @return {number}
- */
-function estimateBytesUsed( geometry ) {
-
-	// Return the estimated memory used by this geometry in bytes
-	// Calculate using itemSize, count, and BYTES_PER_ELEMENT to account
-	// for InterleavedBufferAttributes.
-	let mem = 0;
-	for ( const name in geometry.attributes ) {
-
-		const attr = geometry.getAttribute( name );
-		mem += attr.count * attr.itemSize * attr.array.BYTES_PER_ELEMENT;
-
-	}
-
-	const indices = geometry.getIndex();
-	mem += indices ? indices.count * indices.itemSize * indices.array.BYTES_PER_ELEMENT : 0;
-	return mem;
-
-}
-
-/**
- * @param {BufferGeometry} geometry
- * @param {number} tolerance
- * @return {BufferGeometry}
- */
-function mergeVertices( geometry, tolerance = 1e-4 ) {
-
-	tolerance = Math.max( tolerance, Number.EPSILON );
-
-	// Generate an index buffer if the geometry doesn't have one, or optimize it
-	// if it's already available.
-	const hashToIndex = {};
-	const indices = geometry.getIndex();
-	const positions = geometry.getAttribute( 'position' );
-	const vertexCount = indices ? indices.count : positions.count;
-
-	// next value for triangle indices
-	let nextIndex = 0;
-
-	// attributes and new attribute arrays
-	const attributeNames = Object.keys( geometry.attributes );
-	const tmpAttributes = {};
-	const tmpMorphAttributes = {};
-	const newIndices = [];
-	const getters = [ 'getX', 'getY', 'getZ', 'getW' ];
-	const setters = [ 'setX', 'setY', 'setZ', 'setW' ];
-
-	// Initialize the arrays, allocating space conservatively. Extra
-	// space will be trimmed in the last step.
-	for ( let i = 0, l = attributeNames.length; i < l; i ++ ) {
-
-		const name = attributeNames[ i ];
-		const attr = geometry.attributes[ name ];
-
-		tmpAttributes[ name ] = new BufferAttribute(
-			new attr.array.constructor( attr.count * attr.itemSize ),
-			attr.itemSize,
-			attr.normalized
-		);
-
-		const morphAttr = geometry.morphAttributes[ name ];
-		if ( morphAttr ) {
-
-			tmpMorphAttributes[ name ] = new BufferAttribute(
-				new morphAttr.array.constructor( morphAttr.count * morphAttr.itemSize ),
-				morphAttr.itemSize,
-				morphAttr.normalized
-			);
-
-		}
-
-	}
-
-	// convert the error tolerance to an amount of decimal places to truncate to
-	const halfTolerance = tolerance * 0.5;
-	const exponent = Math.log10( 1 / tolerance );
-	const hashMultiplier = Math.pow( 10, exponent );
-	const hashAdditive = halfTolerance * hashMultiplier;
-	for ( let i = 0; i < vertexCount; i ++ ) {
-
-		const index = indices ? indices.getX( i ) : i;
-
-		// Generate a hash for the vertex attributes at the current index 'i'
-		let hash = '';
-		for ( let j = 0, l = attributeNames.length; j < l; j ++ ) {
-
-			const name = attributeNames[ j ];
-			const attribute = geometry.getAttribute( name );
-			const itemSize = attribute.itemSize;
-
-			for ( let k = 0; k < itemSize; k ++ ) {
-
-				// double tilde truncates the decimal value
-				hash += `${ ~ ~ ( attribute[ getters[ k ] ]( index ) * hashMultiplier + hashAdditive ) },`;
-
-			}
-
-		}
-
-		// Add another reference to the vertex if it's already
-		// used by another index
-		if ( hash in hashToIndex ) {
-
-			newIndices.push( hashToIndex[ hash ] );
-
-		} else {
-
-			// copy data to the new index in the temporary attributes
-			for ( let j = 0, l = attributeNames.length; j < l; j ++ ) {
-
-				const name = attributeNames[ j ];
-				const attribute = geometry.getAttribute( name );
-				const morphAttr = geometry.morphAttributes[ name ];
-				const itemSize = attribute.itemSize;
-				const newarray = tmpAttributes[ name ];
-				const newMorphArrays = tmpMorphAttributes[ name ];
-
-				for ( let k = 0; k < itemSize; k ++ ) {
-
-					const getterFunc = getters[ k ];
-					const setterFunc = setters[ k ];
-					newarray[ setterFunc ]( nextIndex, attribute[ getterFunc ]( index ) );
-
-					if ( morphAttr ) {
-
-						for ( let m = 0, ml = morphAttr.length; m < ml; m ++ ) {
-
-							newMorphArrays[ m ][ setterFunc ]( nextIndex, morphAttr[ m ][ getterFunc ]( index ) );
-
-						}
-
-					}
-
-				}
-
-			}
-
-			hashToIndex[ hash ] = nextIndex;
-			newIndices.push( nextIndex );
-			nextIndex ++;
-
-		}
-
-	}
-
-	// generate result BufferGeometry
-	const result = geometry.clone();
-	for ( const name in geometry.attributes ) {
-
-		const tmpAttribute = tmpAttributes[ name ];
-
-		result.setAttribute( name, new BufferAttribute(
-			tmpAttribute.array.slice( 0, nextIndex * tmpAttribute.itemSize ),
-			tmpAttribute.itemSize,
-			tmpAttribute.normalized,
-		) );
-
-		if ( ! ( name in tmpMorphAttributes ) ) continue;
-
-		for ( let j = 0; j < tmpMorphAttributes[ name ].length; j ++ ) {
-
-			const tmpMorphAttribute = tmpMorphAttributes[ name ][ j ];
-
-			result.morphAttributes[ name ][ j ] = new BufferAttribute(
-				tmpMorphAttribute.array.slice( 0, nextIndex * tmpMorphAttribute.itemSize ),
-				tmpMorphAttribute.itemSize,
-				tmpMorphAttribute.normalized,
-			);
-
-		}
-
-	}
-
-	// indices
-
-	result.setIndex( newIndices );
-
-	return result;
-
-}
-
-/**
- * @param {BufferGeometry} geometry
- * @param {number} drawMode
- * @return {BufferGeometry}
- */
-function toTrianglesDrawMode( geometry, drawMode ) {
-
-	if ( drawMode === TrianglesDrawMode ) {
-
-		console.warn( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles.' );
-		return geometry;
-
-	}
-
-	if ( drawMode === TriangleFanDrawMode || drawMode === TriangleStripDrawMode ) {
-
-		let index = geometry.getIndex();
-
-		// generate index if not present
-
-		if ( index === null ) {
-
-			const indices = [];
-
-			const position = geometry.getAttribute( 'position' );
-
-			if ( position !== undefined ) {
-
-				for ( let i = 0; i < position.count; i ++ ) {
-
-					indices.push( i );
-
-				}
-
-				geometry.setIndex( indices );
-				index = geometry.getIndex();
-
-			} else {
-
-				console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Undefined position attribute. Processing not possible.' );
-				return geometry;
-
-			}
-
-		}
-
-		//
-
-		const numberOfTriangles = index.count - 2;
-		const newIndices = [];
-
-		if ( drawMode === TriangleFanDrawMode ) {
-
-			// gl.TRIANGLE_FAN
-
-			for ( let i = 1; i <= numberOfTriangles; i ++ ) {
-
-				newIndices.push( index.getX( 0 ) );
-				newIndices.push( index.getX( i ) );
-				newIndices.push( index.getX( i + 1 ) );
-
-			}
-
-		} else {
-
-			// gl.TRIANGLE_STRIP
-
-			for ( let i = 0; i < numberOfTriangles; i ++ ) {
-
-				if ( i % 2 === 0 ) {
-
-					newIndices.push( index.getX( i ) );
-					newIndices.push( index.getX( i + 1 ) );
-					newIndices.push( index.getX( i + 2 ) );
-
-				} else {
-
-					newIndices.push( index.getX( i + 2 ) );
-					newIndices.push( index.getX( i + 1 ) );
-					newIndices.push( index.getX( i ) );
-
-				}
-
-			}
-
-		}
-
-		if ( ( newIndices.length / 3 ) !== numberOfTriangles ) {
-
-			console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unable to generate correct amount of triangles.' );
-
-		}
-
-		// build final geometry
-
-		const newGeometry = geometry.clone();
-		newGeometry.setIndex( newIndices );
-		newGeometry.clearGroups();
-
-		return newGeometry;
-
-	} else {
-
-		console.error( 'THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:', drawMode );
-		return geometry;
-
-	}
-
-}
-
-/**
- * Calculates the morphed attributes of a morphed/skinned BufferGeometry.
- * Helpful for Raytracing or Decals.
- * @param {Mesh | Line | Points} object An instance of Mesh, Line or Points.
- * @return {Object} An Object with original position/normal attributes and morphed ones.
- */
-function computeMorphedAttributes( object ) {
-
-	const _vA = new Vector3();
-	const _vB = new Vector3();
-	const _vC = new Vector3();
-
-	const _tempA = new Vector3();
-	const _tempB = new Vector3();
-	const _tempC = new Vector3();
-
-	const _morphA = new Vector3();
-	const _morphB = new Vector3();
-	const _morphC = new Vector3();
-
-	function _calculateMorphedAttributeData(
-		object,
-		attribute,
-		morphAttribute,
-		morphTargetsRelative,
-		a,
-		b,
-		c,
-		modifiedAttributeArray
-	) {
-
-		_vA.fromBufferAttribute( attribute, a );
-		_vB.fromBufferAttribute( attribute, b );
-		_vC.fromBufferAttribute( attribute, c );
-
-		const morphInfluences = object.morphTargetInfluences;
-
-		if ( morphAttribute && morphInfluences ) {
-
-			_morphA.set( 0, 0, 0 );
-			_morphB.set( 0, 0, 0 );
-			_morphC.set( 0, 0, 0 );
-
-			for ( let i = 0, il = morphAttribute.length; i < il; i ++ ) {
-
-				const influence = morphInfluences[ i ];
-				const morph = morphAttribute[ i ];
-
-				if ( influence === 0 ) continue;
-
-				_tempA.fromBufferAttribute( morph, a );
-				_tempB.fromBufferAttribute( morph, b );
-				_tempC.fromBufferAttribute( morph, c );
-
-				if ( morphTargetsRelative ) {
-
-					_morphA.addScaledVector( _tempA, influence );
-					_morphB.addScaledVector( _tempB, influence );
-					_morphC.addScaledVector( _tempC, influence );
-
-				} else {
-
-					_morphA.addScaledVector( _tempA.sub( _vA ), influence );
-					_morphB.addScaledVector( _tempB.sub( _vB ), influence );
-					_morphC.addScaledVector( _tempC.sub( _vC ), influence );
-
-				}
-
-			}
-
-			_vA.add( _morphA );
-			_vB.add( _morphB );
-			_vC.add( _morphC );
-
-		}
-
-		if ( object.isSkinnedMesh ) {
-
-			object.applyBoneTransform( a, _vA );
-			object.applyBoneTransform( b, _vB );
-			object.applyBoneTransform( c, _vC );
-
-		}
-
-		modifiedAttributeArray[ a * 3 + 0 ] = _vA.x;
-		modifiedAttributeArray[ a * 3 + 1 ] = _vA.y;
-		modifiedAttributeArray[ a * 3 + 2 ] = _vA.z;
-		modifiedAttributeArray[ b * 3 + 0 ] = _vB.x;
-		modifiedAttributeArray[ b * 3 + 1 ] = _vB.y;
-		modifiedAttributeArray[ b * 3 + 2 ] = _vB.z;
-		modifiedAttributeArray[ c * 3 + 0 ] = _vC.x;
-		modifiedAttributeArray[ c * 3 + 1 ] = _vC.y;
-		modifiedAttributeArray[ c * 3 + 2 ] = _vC.z;
-
-	}
-
-	const geometry = object.geometry;
-	const material = object.material;
-
-	let a, b, c;
-	const index = geometry.index;
-	const positionAttribute = geometry.attributes.position;
-	const morphPosition = geometry.morphAttributes.position;
-	const morphTargetsRelative = geometry.morphTargetsRelative;
-	const normalAttribute = geometry.attributes.normal;
-	const morphNormal = geometry.morphAttributes.position;
-
-	const groups = geometry.groups;
-	const drawRange = geometry.drawRange;
-	let i, j, il, jl;
-	let group;
-	let start, end;
-
-	const modifiedPosition = new Float32Array( positionAttribute.count * positionAttribute.itemSize );
-	const modifiedNormal = new Float32Array( normalAttribute.count * normalAttribute.itemSize );
-
-	if ( index !== null ) {
-
-		// indexed buffer geometry
-
-		if ( Array.isArray( material ) ) {
-
-			for ( i = 0, il = groups.length; i < il; i ++ ) {
-
-				group = groups[ i ];
-
-				start = Math.max( group.start, drawRange.start );
-				end = Math.min( ( group.start + group.count ), ( drawRange.start + drawRange.count ) );
-
-				for ( j = start, jl = end; j < jl; j += 3 ) {
-
-					a = index.getX( j );
-					b = index.getX( j + 1 );
-					c = index.getX( j + 2 );
-
-					_calculateMorphedAttributeData(
-						object,
-						positionAttribute,
-						morphPosition,
-						morphTargetsRelative,
-						a, b, c,
-						modifiedPosition
-					);
-
-					_calculateMorphedAttributeData(
-						object,
-						normalAttribute,
-						morphNormal,
-						morphTargetsRelative,
-						a, b, c,
-						modifiedNormal
-					);
-
-				}
-
-			}
-
-		} else {
-
-			start = Math.max( 0, drawRange.start );
-			end = Math.min( index.count, ( drawRange.start + drawRange.count ) );
-
-			for ( i = start, il = end; i < il; i += 3 ) {
-
-				a = index.getX( i );
-				b = index.getX( i + 1 );
-				c = index.getX( i + 2 );
-
-				_calculateMorphedAttributeData(
-					object,
-					positionAttribute,
-					morphPosition,
-					morphTargetsRelative,
-					a, b, c,
-					modifiedPosition
-				);
-
-				_calculateMorphedAttributeData(
-					object,
-					normalAttribute,
-					morphNormal,
-					morphTargetsRelative,
-					a, b, c,
-					modifiedNormal
-				);
-
-			}
-
-		}
-
-	} else {
-
-		// non-indexed buffer geometry
-
-		if ( Array.isArray( material ) ) {
-
-			for ( i = 0, il = groups.length; i < il; i ++ ) {
-
-				group = groups[ i ];
-
-				start = Math.max( group.start, drawRange.start );
-				end = Math.min( ( group.start + group.count ), ( drawRange.start + drawRange.count ) );
-
-				for ( j = start, jl = end; j < jl; j += 3 ) {
-
-					a = j;
-					b = j + 1;
-					c = j + 2;
-
-					_calculateMorphedAttributeData(
-						object,
-						positionAttribute,
-						morphPosition,
-						morphTargetsRelative,
-						a, b, c,
-						modifiedPosition
-					);
-
-					_calculateMorphedAttributeData(
-						object,
-						normalAttribute,
-						morphNormal,
-						morphTargetsRelative,
-						a, b, c,
-						modifiedNormal
-					);
-
-				}
-
-			}
-
-		} else {
-
-			start = Math.max( 0, drawRange.start );
-			end = Math.min( positionAttribute.count, ( drawRange.start + drawRange.count ) );
-
-			for ( i = start, il = end; i < il; i += 3 ) {
-
-				a = i;
-				b = i + 1;
-				c = i + 2;
-
-				_calculateMorphedAttributeData(
-					object,
-					positionAttribute,
-					morphPosition,
-					morphTargetsRelative,
-					a, b, c,
-					modifiedPosition
-				);
-
-				_calculateMorphedAttributeData(
-					object,
-					normalAttribute,
-					morphNormal,
-					morphTargetsRelative,
-					a, b, c,
-					modifiedNormal
-				);
-
-			}
-
-		}
-
-	}
-
-	const morphedPositionAttribute = new Float32BufferAttribute( modifiedPosition, 3 );
-	const morphedNormalAttribute = new Float32BufferAttribute( modifiedNormal, 3 );
-
-	return {
-
-		positionAttribute: positionAttribute,
-		normalAttribute: normalAttribute,
-		morphedPositionAttribute: morphedPositionAttribute,
-		morphedNormalAttribute: morphedNormalAttribute
-
-	};
-
-}
-
-function mergeGroups( geometry ) {
-
-	if ( geometry.groups.length === 0 ) {
-
-		console.warn( 'THREE.BufferGeometryUtils.mergeGroups(): No groups are defined. Nothing to merge.' );
-		return geometry;
-
-	}
-
-	let groups = geometry.groups;
-
-	// sort groups by material index
-
-	groups = groups.sort( ( a, b ) => {
-
-		if ( a.materialIndex !== b.materialIndex ) return a.materialIndex - b.materialIndex;
-
-		return a.start - b.start;
-
-	} );
-
-	// create index for non-indexed geometries
-
-	if ( geometry.getIndex() === null ) {
-
-		const positionAttribute = geometry.getAttribute( 'position' );
-		const indices = [];
-
-		for ( let i = 0; i < positionAttribute.count; i += 3 ) {
-
-			indices.push( i, i + 1, i + 2 );
-
-		}
-
-		geometry.setIndex( indices );
-
-	}
-
-	// sort index
-
-	const index = geometry.getIndex();
-
-	const newIndices = [];
-
-	for ( let i = 0; i < groups.length; i ++ ) {
-
-		const group = groups[ i ];
-
-		const groupStart = group.start;
-		const groupLength = groupStart + group.count;
-
-		for ( let j = groupStart; j < groupLength; j ++ ) {
-
-			newIndices.push( index.getX( j ) );
-
-		}
-
-	}
-
-	geometry.dispose(); // Required to force buffer recreation
-	geometry.setIndex( newIndices );
-
-	// update groups indices
-
-	let start = 0;
-
-	for ( let i = 0; i < groups.length; i ++ ) {
-
-		const group = groups[ i ];
-
-		group.start = start;
-		start += group.count;
-
-	}
-
-	// merge groups
-
-	let currentGroup = groups[ 0 ];
-
-	geometry.groups = [ currentGroup ];
-
-	for ( let i = 1; i < groups.length; i ++ ) {
-
-		const group = groups[ i ];
-
-		if ( currentGroup.materialIndex === group.materialIndex ) {
-
-			currentGroup.count += group.count;
-
-		} else {
-
-			currentGroup = group;
-			geometry.groups.push( currentGroup );
-
-		}
-
-	}
-
-	return geometry;
-
-}
-
-
-/**
- * Modifies the supplied geometry if it is non-indexed, otherwise creates a new,
- * non-indexed geometry. Returns the geometry with smooth normals everywhere except
- * faces that meet at an angle greater than the crease angle.
- *
- * @param {BufferGeometry} geometry
- * @param {number} [creaseAngle]
- * @return {BufferGeometry}
- */
-function toCreasedNormals( geometry, creaseAngle = Math.PI / 3 /* 60 degrees */ ) {
-
-	const creaseDot = Math.cos( creaseAngle );
-	const hashMultiplier = ( 1 + 1e-10 ) * 1e2;
-
-	// reusable vectors
-	const verts = [ new Vector3(), new Vector3(), new Vector3() ];
-	const tempVec1 = new Vector3();
-	const tempVec2 = new Vector3();
-	const tempNorm = new Vector3();
-	const tempNorm2 = new Vector3();
-
-	// hashes a vector
-	function hashVertex( v ) {
-
-		const x = ~ ~ ( v.x * hashMultiplier );
-		const y = ~ ~ ( v.y * hashMultiplier );
-		const z = ~ ~ ( v.z * hashMultiplier );
-		return `${x},${y},${z}`;
-
-	}
-
-	// BufferGeometry.toNonIndexed() warns if the geometry is non-indexed
-	// and returns the original geometry
-	const resultGeometry = geometry.index ? geometry.toNonIndexed() : geometry;
-	const posAttr = resultGeometry.attributes.position;
-	const vertexMap = {};
-
-	// find all the normals shared by commonly located vertices
-	for ( let i = 0, l = posAttr.count / 3; i < l; i ++ ) {
-
-		const i3 = 3 * i;
-		const a = verts[ 0 ].fromBufferAttribute( posAttr, i3 + 0 );
-		const b = verts[ 1 ].fromBufferAttribute( posAttr, i3 + 1 );
-		const c = verts[ 2 ].fromBufferAttribute( posAttr, i3 + 2 );
-
-		tempVec1.subVectors( c, b );
-		tempVec2.subVectors( a, b );
-
-		// add the normal to the map for all vertices
-		const normal = new Vector3().crossVectors( tempVec1, tempVec2 ).normalize();
-		for ( let n = 0; n < 3; n ++ ) {
-
-			const vert = verts[ n ];
-			const hash = hashVertex( vert );
-			if ( ! ( hash in vertexMap ) ) {
-
-				vertexMap[ hash ] = [];
-
-			}
-
-			vertexMap[ hash ].push( normal );
-
-		}
-
-	}
-
-	// average normals from all vertices that share a common location if they are within the
-	// provided crease threshold
-	const normalArray = new Float32Array( posAttr.count * 3 );
-	const normAttr = new BufferAttribute( normalArray, 3, false );
-	for ( let i = 0, l = posAttr.count / 3; i < l; i ++ ) {
-
-		// get the face normal for this vertex
-		const i3 = 3 * i;
-		const a = verts[ 0 ].fromBufferAttribute( posAttr, i3 + 0 );
-		const b = verts[ 1 ].fromBufferAttribute( posAttr, i3 + 1 );
-		const c = verts[ 2 ].fromBufferAttribute( posAttr, i3 + 2 );
-
-		tempVec1.subVectors( c, b );
-		tempVec2.subVectors( a, b );
-
-		tempNorm.crossVectors( tempVec1, tempVec2 ).normalize();
-
-		// average all normals that meet the threshold and set the normal value
-		for ( let n = 0; n < 3; n ++ ) {
-
-			const vert = verts[ n ];
-			const hash = hashVertex( vert );
-			const otherNormals = vertexMap[ hash ];
-			tempNorm2.set( 0, 0, 0 );
-
-			for ( let k = 0, lk = otherNormals.length; k < lk; k ++ ) {
-
-				const otherNorm = otherNormals[ k ];
-				if ( tempNorm.dot( otherNorm ) > creaseDot ) {
-
-					tempNorm2.add( otherNorm );
-
-				}
-
-			}
-
-			tempNorm2.normalize();
-			normAttr.setXYZ( i3 + n, tempNorm2.x, tempNorm2.y, tempNorm2.z );
-
-		}
-
-	}
-
-	resultGeometry.setAttribute( 'normal', normAttr );
-	return resultGeometry;
-
-}
-
-function mergeBufferGeometries( geometries, useGroups = false ) {
-
-	console.warn( 'THREE.BufferGeometryUtils: mergeBufferGeometries() has been renamed to mergeGeometries().' ); // @deprecated, r151
-	return mergeGeometries( geometries, useGroups );
-
-}
-
-function mergeBufferAttributes( attributes ) {
-
-	console.warn( 'THREE.BufferGeometryUtils: mergeBufferAttributes() has been renamed to mergeAttributes().' ); // @deprecated, r151
-	return mergeAttributes( attributes );
-
-}
-
-
-
-return {deepCloneAttribute,deinterleaveAttribute,deinterleaveGeometry,computeMikkTSpaceTangents,mergeGeometries,mergeBufferGeometries,mergeAttributes,mergeBufferAttributes,interleaveAttributes,estimateBytesUsed,mergeVertices,toTrianglesDrawMode,computeMorphedAttributes,mergeGroups,toCreasedNormals};
-})();
-const Art=(()=>{
+const Cathedral=(()=>{
 const T=Three;
-const {mergeGeometries}=GeometryTools;
-const clay = color => new T.MeshStandardMaterial({color,roughness:.88});
-const shapes = new Map();
-function mesh(parent, geometry, material, x=0,y=0,z=0){
-  const item=new T.Mesh(geometry,material);
-  item.position.set(x,y,z);
-  item.castShadow=true;
-  item.receiveShadow=true;
-  parent.add(item);
-  return item;
-}
-function roundedBox(w,h,d,r){
-  const half=new T.Vector3(w/2,h/2,d/2), inner=half.clone().addScalar(-r);
-  const geometry=new T.BoxGeometry(2,2,2,5,5,5);
-  const vertices=geometry.attributes.position,normals=geometry.attributes.normal;
-  const round = (v,extent) => {
-    const sign=Math.sign(v), magnitude=Math.abs(v);
-    if(magnitude>.8)return sign*(extent+r);
-    if(magnitude>.4)return sign*(extent+r*.52);
-    return v*5*extent;
-  };
-  const point=new T.Vector3(), center=new T.Vector3(), normal=new T.Vector3();
-  const lower=inner.clone().negate();
-  for(let i=0;i<vertices.count;i++){
-    point.set(round(vertices.getX(i),inner.x),round(vertices.getY(i),inner.y),round(vertices.getZ(i),inner.z));
-    center.copy(point).clamp(lower,inner);
-    normal.subVectors(point,center).normalize();
-    point.copy(center).addScaledVector(normal,r);
-    vertices.setXYZ(i,point.x,point.y,point.z);
-    normals.setXYZ(i,normal.x,normal.y,normal.z);
-  }
-  return geometry;
-}
-function box(parent,material,w,h,d,x,y,z,r=.04){
-  const key=[w,h,d,r].join('/');
-  if(!shapes.has(key)) shapes.set(key,roundedBox(w,h,d,Math.min(r,w/3,h/3,d/3)));
-  return mesh(parent,shapes.get(key),material,x,y,z);
-}
-function random(seed){
-  return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-}
-function batch(parent,geometry,material,items){
-  const group=new T.InstancedMesh(geometry,material,items.length);
-  group.castShadow=true;
-  const dummy=new T.Object3D();
-  items.forEach(({x,y,z,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0,color},i)=>{
-    dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx,ry,rz);
-    dummy.updateMatrix();group.setMatrixAt(i,dummy.matrix);
-    if(color)group.setColorAt(i,new T.Color(color));
-  });
-  parent.add(group);
-  return group;
-}
 
-function mergeStatic(root,exclude=new Set()){
-  const groups=new Map();
-  root.updateMatrixWorld(true);
-  const inverse=root.matrixWorld.clone().invert();
-  root.traverse(item=>{
-    if(!item.isMesh||item.isInstancedMesh||exclude.has(item))return;
-    const key=[item.material.uuid,item.geometry.index!==null,item.castShadow,item.receiveShadow].join('/');
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(item);
-  });
-  for(const items of groups.values()){
-    if(items.length<2)continue;
-    const transforms=items.map(item=>item.geometry.clone().applyMatrix4(inverse.clone().multiply(item.matrixWorld)));
-    const geometry=mergeGeometries(transforms);
-    transforms.forEach(part=>part.dispose());
-    if(!geometry)continue;
-    const [first]=items;
-    const merged=mesh(root,geometry,first.material);
-    merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow;
-    items.forEach(item=>item.removeFromParent());
-  }
+const stone = ['#b2a18c','#b9aa96','#bcad98','#aa9a89','#b6a48e','#c1b19b','#a99884'];
+const matte = color => new T.MeshStandardMaterial({color, roughness: .93});
+const wallMat = matte('#a89986');
+const trim = matte('#c3b39e');
+const darkStone = matte('#90806d');
+const roofMat = matte('#555b5e');
+const seamMat = matte('#696e70');
+const glass = matte('#333b3d');
+const metal = matte('#5c4c3a');
+const wood = matte('#51463e');
+const slab = matte('#8e7c68');
+const ground = matte('#b0a090');
+const coloredStone = new T.MeshStandardMaterial({roughness:.98});
+const boxGeometry = new T.BoxGeometry();
+const matrix = new T.Matrix4();
+const dummy = new T.Object3D();
+
+function group(parent,name,x=0,y=0,z=0,turn=0) {
+  const part = new T.Group();
+  part.name=name; part.position.set(x,y,z); part.rotation.y=turn;
+  parent.add(part);
+  return part;
 }
-
-return {clay,mesh,box,random,batch,mergeStatic};
-})();
-const Library=(()=>{
-const T=Three;
-const {box, clay, mesh, batch, random}=Art;
-
-function buildLibrary(parent){
-  const group=new T.Group(); parent.add(group);
-  const brick=clay('#a44c37'), trim=clay('#743a2a'), stone=clay('#d7b58b');
-  const roof=clay('#644139'), wood=clay('#502d25'), metal=clay('#373329');
-  const snow=clay('#e9f4ff'), panes=[], roofSnow=new T.Group();group.add(roofSnow);
-  const rng=random(33), bricks=[], facades=[];
-  const arch=(w,h)=>{
-    const shape=new T.Shape();
-    shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(w/2,h*.65);
-    shape.quadraticCurveTo(w/2,h*.86,0,h);shape.quadraticCurveTo(-w/2,h*.86,-w/2,h*.65);
-    shape.closePath();return new T.ShapeGeometry(shape);
-  };
-  const arches=new Map();
-  function opening(face,x,y,w,h,door=false){
-    for(const [suffix,ws,hs,mat,depth] of [
-      ['frame',w+.11,h+.09,stone,.022],['glass',w,h,door?wood:new T.MeshStandardMaterial({color:'#3c3536',emissive:'#ff9c32',emissiveIntensity:0,roughness:.55}),.039]
-    ]){
-      const key=[ws,hs].join('/');
-      if(!arches.has(key))arches.set(key,arch(ws,hs));
-      const part=mesh(face,arches.get(key),mat,x,y,depth);
-      if(suffix==='glass'&&!door)panes.push({material:mat,point:part, order:0});
-    }
-    box(face,trim,.04,h*.75,.032,x,y+h*.38,.065,.012);
-    box(face,trim,w,.034,.035,x,y+h*.43,.065,.01);
-    box(face,stone,w+.18,.075,.16,x,y-.02,.055);
-    if(door)for(const d of [-1,1])mesh(face,new T.SphereGeometry(.026,8,6),stone,x+d*.09,y+.42,.09);
+function mesh(parent,geometry,material,x=0,y=0,z=0,turn=0) {
+  const part = new T.Mesh(geometry,material);
+  part.position.set(x,y,z); part.rotation.y=turn;
+  part.castShadow=true; part.receiveShadow=true;
+  parent.add(part);
+  return part;
+}
+function box(parent,material,w,h,d,x,y,z) {
+  const part=mesh(parent,boxGeometry,material,x,y,z);
+  part.scale.set(w,h,d);
+  return part;
+}
+function shapeMesh(parent,shape,depth,material,x,y,z) {
+  return mesh(parent,new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:18}),material,x,y,z);
+}
+function profile(path,w,h,bottom=0) {
+  const r=w/2;
+  path.moveTo(-r,bottom); path.lineTo(r,bottom); path.lineTo(r,h-r);
+  path.absarc(0,h-r,r,0,Math.PI,false);
+  path.closePath();
+  return path;
+}
+function ring(parent,w,h,t,x,y,z,material=trim) {
+  const shape=profile(new T.Shape(),w+2*t,h+t,-t);
+  shape.holes.push(profile(new T.Path(),w,h));
+  return shapeMesh(parent,shape,.032,material,x,y,z);
+}
+function arch(parent,w,h,x,y,z,{door=false,blind=false,double=false}={}) {
+  const opening=group(parent,door?'Recessed doorway':blind?'Blind arch':'Recessed round-headed window',x,y,z);
+  const lip=door?.095:.043;
+  if(door){
+    ring(opening,w+.21,h+.127,lip,0,0,.057);
+    ring(opening,w+.09,h+.055,.057,0,0,.022,darkStone);
   }
-  function block(x,w,h,depth,z,stepped){
-    box(group,brick,w,h,depth,x,h/2,z);
-    box(group,stone,w+.08,.16,depth+.07,x,.13,z);
-    box(group,trim,w+.12,.13,depth+.14,x,h-.1,z);
-    const roofShape=new T.Shape();
-    roofShape.moveTo(-w/2-.08,h-.02);roofShape.lineTo(w/2+.08,h-.02);roofShape.lineTo(0,h+.84);roofShape.closePath();
-    const roofGeo=new T.ExtrudeGeometry(roofShape,{depth:depth+.1,bevelEnabled:true,bevelThickness:.045,bevelSize:.04,bevelSegments:2});
-    mesh(group,roofGeo,roof,x,0,z-depth/2-.05);
-    if(stepped){
-      for(let i=0;i<5;i++){
-        const stepWidth=w+.02-i*w*.169, y=h+.13+i*.235;
-        box(group,brick,stepWidth,.26,.24,x,y,z+depth/2+.01);
-        box(group,trim,stepWidth+.035,.04,.27,x,y+.123,z+depth/2+.02,.014);
-        box(roofSnow,snow,stepWidth+.065,.06,.29,x,y+.159,z+depth/2+.02,.027);
-      }
-    }
-    for(const sign of [-1,1]){
-      const angle=Math.atan2(.82,w/2+.08);
-      box(roofSnow,snow,Math.hypot(w/2+.08,.82),.065,depth+.15,x+sign*w/4,h+.44,z).rotation.z=-sign*angle;
-    }
-    const surfaces=[[x,z+depth/2,w,0],[x,z-depth/2,w,Math.PI]];
-    if(x<0)surfaces.push([x-w/2,z,depth,-Math.PI/2]);
-    if(x>0)surfaces.push([x+w/2,z,depth,Math.PI/2]);
-    for(const [fx,fz,span,angle] of surfaces){
-      const face=new T.Group();face.position.set(fx,0,fz);face.rotation.y=angle;group.add(face);
-      const front=angle===0;
-      facades.push({face,span,h,front,central:x===0&&front});
-      const cols=span>2.5?3:2;
-      for(let col=0;col<cols;col++){
-        const xx=(col-(cols-1)/2)*span/(cols+.25);
-        if(front&&x===0&&col===1){
-          opening(face,xx,.57,.87,1.16,true);
-          opening(face,xx,2.01,.70,1.21);
-          continue;
-        }
-        opening(face,xx,.57,.49,.79);
-        opening(face,xx,h-1.42,.51,1.02);
-      }
-      box(face,stone,span,.075,.10,0,h-1.57,.013);
-      box(face,stone,span,.045,.086,0,h-1.68,.016);
-      if(front&&stepped){
-        const gableFace=new T.Group();
-        gableFace.position.z=.142;
-        face.add(gableFace);
-        opening(gableFace,0,h+.16,.32,.49);
-      }
-      for(let row=0;row<Math.floor(h/.148);row++)for(let col=0;col<Math.floor(span/.29)-1;col++){
-        const lx=-span/2+.24+col*.29+(row%2)*.13;
-        const p=face.localToWorld(new T.Vector3(lx,.22+row*.148,.008));
-        bricks.push({x:p.x,y:p.y,z:p.z,ry:angle,color:['#b15a42','#a84e38','#9b4734','#ad523b'][Math.floor(rng()*4)]});
+  ring(opening,w,h,lip,0,0,.004);
+  shapeMesh(opening,profile(new T.Shape(),w,h),.014,door?wood:blind?darkStone:glass,0,0,-.074);
+  if(!blind){
+    if(door||double) box(opening,door?metal:trim,door?.025:.034,h-w*.51,.035,0,(h-w*.51)/2,-.048);
+    box(opening,door?metal:trim,w,.025,.038,0,0,.014);
+    if(door){
+      for(const sign of [-1,1]){
+        for(const y of [.22,.49,.78]) box(opening,metal,w*.45,.023,.023,sign*w*.25,y,-.047);
+        box(opening,trim,.036,.035,.035,sign*.057,h*.38,-.045);
       }
     }
   }
-  block(-3.03,2.94,2.6,3,-.25,true);
-  block(3.03,2.94,2.6,3,-.25,true);
-  block(0,3.18,3.54,3.45,.02,true);
-  box(group,stone,1.55,.14,.62,0,1.91,1.94);
-  box(group,stone,1.58,.075,.08,0,2.24,2.22);
-  for(let i=0;i<9;i++)box(group,stone,.055,.27,.055,(i-4)*.18,2.085,2.22);
-  for(let i=0;i<5;i++)box(group,stone,2.05-i*.09,.112,.26,0,.056+i*.112,2.91-i*.246);
-  box(group,stone,1.72,.56,.27,0,.28,1.82);
-  for(const x of [-1.17,1.17]){
-    box(group,stone,.23,.55,1.13,x,.285,2.44);
-    box(group,metal,.062,.64,.062,x,.87,2.29);
-    box(group,stone,.18,.21,.17,x,1.28,2.29);
-    box(group,metal,.23,.065,.21,x,1.41,2.29);
-  }
-  batch(group,new T.BoxGeometry(.257,.127,.013),clay('#ffffff'),bricks);
-  panes.forEach(({point},i)=>{panes[i].order=Math.min(.99,point.getWorldPosition(new T.Vector3()).length()/7+i%3*.045);});
-  return {group,panes,roofSnow,facades};
+  return opening;
 }
-
-return {buildLibrary};
-})();
-const Seasons=(()=>{
-const seasons={
-  spring:{ground:'#85a350',sky:'#fff4e8',exposure:.96,leaves:['#83b448','#a6c85b','#70a440'],density:.34,size:.082,shape:.82,drift:'#ffc1cc',flowers:['#ffadbf','#fff0e4']},
-  summer:{ground:'#568431',sky:'#fff2d6',exposure:.88,leaves:['#42792c','#5a922f','#2b6225','#769936'],density:.96,size:.15,shape:1,flowers:['#fff7dd','#436ae2','#e9488b','#8240b3','#ffc12a']},
-  autumn:{ground:'#93804b',sky:'#ffdeb6',exposure:.94,leaves:['#a32a29','#b43924','#ce5526','#8d252c','#e49a32'],density:1,size:.155,shape:1.13,drift:'#dd622e'},
-  winter:{ground:'#e3eff7',sky:'#dfedff',exposure:.91,leaves:['#915b37'],density:.012,size:.073,shape:.85,drift:'#effaff'}
-};
-function lundSeason(date=new Date()){
-  const month=Number(new Intl.DateTimeFormat('en',{month:'numeric',timeZone:'Europe/Stockholm'}).format(date));
-  return ['winter','spring','summer','autumn'][Math.floor(month%12/3)];
-}
-
-return {seasons,lundSeason};
-})();
-const Ivy=(()=>{
-const T=Three;
-const {batch,clay,mesh,random,mergeStatic}=Art;
-
-function leafGeometry(){
-  const outline=[[0,-.55],[.34,-.53],[.68,-.18],[.39,-.06],[.72,.35],[.35,.27],[.22,.46],[0,.91],[-.22,.46],[-.35,.27],[-.72,.35],[-.39,-.06],[-.68,-.18],[-.34,-.53]];
-  const points=[0,.03,.13], colors=[.68,.78,.62], indices=[];
-  outline.forEach(([x,y],i)=>{
-    points.push(x,y,0);
-    const shade=i%2?.91:1;
-    colors.push(shade,shade,shade);
-    indices.push(0,1+i,1+(i+1)%outline.length);
-  });
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();
-  return geometry;
-}
-function growIvy(facades,config){
-  const geometry=leafGeometry(), sites=[], rng=random(150);
-  const wood=clay('#493528');
-  const owner=facades[0].face.parent;
-  const branches=new T.Group();owner.add(branches);
-  for(const {face,span,h,front,central} of facades){
-    const support=new T.Group();support.position.copy(face.position);support.rotation.copy(face.rotation);branches.add(support);
-    const stems=front?7:2;
-    for(let i=0;i<stems;i++){
-      const origin=(i/(stems-1)-.5)*span*.89;
-      if(central&&Math.abs(origin)<.44)continue;
-      const top=h*(.55+rng()*.49), phase=rng()*7;
-      const points=Array.from({length:9},(_,j)=>{
-        const t=j/8;
-        return new T.Vector3(origin+Math.sin(t*7+phase)*.12+t*(rng()-.5)*.24,.15+t*top,.09+j*.002);
-      });
-      const vine=new T.CatmullRomCurve3(points);
-      mesh(support,new T.TubeGeometry(vine,14,.017+rng()*.012,4,false),wood);
-      for(let j=1;j<=6;j++){
-        const from=vine.getPoint(j/7), direction=j%2?1:-1;
-        const to=from.clone().add(new T.Vector3(direction*(.20+rng()*.24),.22+rng()*.24,.013));
-        mesh(support,new T.TubeGeometry(new T.LineCurve3(from,to),1,.009,3,false),wood);
-        for(let l=0;l<(front?20:11);l++){
-          const p=from.clone().lerp(to,rng());
-          p.x+=(rng()-.5)*.26;p.y+=(rng()-.5)*.35;p.z+=rng()*.042;
-          if(Math.abs(p.x)<span/2-.022)sites.push({face,p,rank:rng(),size:.6+rng()*.82,spin:rng()*6.28,tilt:rng()-.5,color:rng()});
-        }
-      }
+function face(parent,width,height,x,z,turn,openings=[],course=.20) {
+  const panel=group(parent,'Sandstone courses',x,0,z,turn);
+  const details=group(panel,'Windows and doors');
+  const blocks=[];
+  const rows=Math.ceil(height/course);
+  for(let row=0;row<rows;row++){
+    const step=height/rows, y=(row+.5)*step;
+    const marks=[-width/2,width/2];
+    for(let edge=-width/2+(row%2?.23:.43);edge<width/2-.08;edge+=.46) marks.push(edge);
+    for(const o of openings){
+      if(y+step/2<o.y || y-step/2>=o.y+o.h) continue;
+      const spring=o.h-o.w/2;
+      const dy=Math.max(0,y-step/2-o.y-spring);
+      const half=Math.sqrt(Math.max(0,(o.w/2)**2-dy**2));
+      if(half>0) marks.push(o.x-half,o.x+half);
+    }
+    marks.sort((a,b)=>a-b);
+    for(let k=1;k<marks.length;k++){
+      const left=marks[k-1],right=marks[k], center=(left+right)/2;
+      if(right-left<.027) continue;
+      if(openings.some(o=>{
+        const localY=y-step/2-o.y;
+        const dy=Math.max(0,localY-(o.h-o.w/2));
+        return y+step/2>o.y && localY<o.h && (center-o.x)**2+dy**2<(o.w/2)**2;
+      })) continue;
+      blocks.push([center,y,right-left-.011,step-.012]);
     }
   }
-  const parent=new T.Group();
-  const material=new T.MeshStandardMaterial({color:'#fff',side:T.DoubleSide,roughness:.86,vertexColors:true});
-  // Positions are converted from each wall's local plane into the shared building space.
-  mergeStatic(branches);
-  owner.add(parent);
-  const leaves=batch(parent,geometry,material,sites.map(({face,p})=>{
-    const v=face.localToWorld(p.clone());return {x:v.x,y:v.y,z:v.z,sx:0};
-  }));
-  leaves.frustumCulled=false;
-  const scale=new Float32Array(sites.length), width=new Float32Array(sites.length).fill(1);
-  const colors=sites.map(()=>new T.Color('#638037'));
-  const poses=sites.map(({face,p})=>face.localToWorld(p.clone()));
-  const dummy=new T.Object3D();
-  let active;
-  function select(name){active=config[name];}
-  function update(dt,snap=false){
-    if(!active)return;
-    const t=snap?1:1-Math.exp(-dt*7);
-    if(t===0)return;
-    sites.forEach(({face,rank,size,spin,tilt,color},i)=>{
-      const s=rank<active.density?active.size*size:0;
-      const target=active.palette[Math.floor(color*active.palette.length)];
-      scale[i]+=(s-scale[i])*t;
-      width[i]+=(active.shape-width[i])*t;
-      colors[i].lerp(target,t);
-      dummy.position.copy(poses[i]);
-      dummy.rotation.set(tilt,face.rotation.y,spin,'YXZ');
-      dummy.scale.set(scale[i]*width[i],scale[i],scale[i]);
-      dummy.updateMatrix();
-      leaves.setMatrixAt(i,dummy.matrix);
-      leaves.setColorAt(i,colors[i]);
-    });
-    leaves.instanceMatrix.needsUpdate=true;
-    leaves.instanceColor.needsUpdate=true;
+  const masonry=new T.InstancedMesh(boxGeometry,coloredStone,blocks.length);
+  masonry.castShadow=true; masonry.receiveShadow=true;
+  for(const [i,[cx,cy,w,h]] of blocks.entries()){
+    dummy.position.set(cx,cy,-.034);dummy.rotation.set(0,0,0);
+    dummy.scale.set(w,h,.084+((i*17)%7)*.0018);dummy.updateMatrix();
+    masonry.setMatrixAt(i,dummy.matrix);
+    masonry.setColorAt(i,new T.Color(stone[(i*13+Math.floor(i/9))%stone.length]));
   }
-  for(const entry of Object.values(config))entry.palette=entry.leaves.map(color=>new T.Color(color));
-  return {select,update};
+  panel.add(masonry);
+  for(const o of openings) arch(details,o.w,o.h,o.x,o.y,.024,o);
+  return panel;
 }
-
-return {leafGeometry,growIvy};
-})();
-const Decor=(()=>{
-const T=Three;
-const {batch,box,clay,mesh,random}=Art;
-const {leafGeometry}=Ivy;
-
-function decorate(root,seasons,library){
-  const layers={}, movers={}, sphere=new T.SphereGeometry(1,10,7), rng=random(650);
-  const white=clay('#fff'), green=clay('#285b38'), gold=clay('#dca74e'), red=clay('#b72c31');
-  const snow=clay('#e9f4ff'), charcoal=clay('#302934'), orange=clay('#eb7f2a');
-  for(const name of Object.keys(seasons)){
-    layers[name]=new T.Group();root.add(layers[name]);movers[name]=[];
-  }
-  for(const name of ['spring','summer']){
-    const layer=layers[name], colors=seasons[name].flowers;
-    const stems=[], hearts=[], petals=[];
-    const beds=[new T.Group(),new T.Group()];layer.add(...beds);
-    beds.forEach((bed,b)=>{
-      stems.length=hearts.length=petals.length=0;
-      for(let i=0;i<(name==='summer'?41:26);i++){
-        const x=(b?1:-1)*(1.55+rng()*2.9),z=1.44+rng()*1.28,y=.15+rng()*.27;
-        stems.push({x,y:y/2,z,sx:.014,sy:y,sz:.014});
-        hearts.push({x,y,z,sx:.033,sy:.024,sz:.033});
-        for(let j=0;j<5;j++){
-          const a=j*Math.PI*2/5;
-          petals.push({x:x+Math.cos(a)*.053,y:y+.01,z:z+Math.sin(a)*.053,sx:.046,sy:.023,sz:.028,ry:-a,color:colors[i%colors.length]});
-        }
-      }
-      const stemBatch=batch(bed,new T.CylinderGeometry(1,1,1,5),green,stems);
-      const heartBatch=batch(bed,sphere,gold,hearts);
-      const petalBatch=batch(bed,sphere,white,petals);
-      movers[name].push(swayFlowers(stemBatch,heartBatch,petalBatch,b,name==='summer'?.32:.15));
-    });
-  }
-  const summer=layers.summer;
-  mesh(summer,new T.TorusGeometry(.23,.044,7,24),green,0,1.39,1.817);
-  batch(summer,sphere,white,Array.from({length:20},(_,i)=>({x:.23*Math.sin(i*.314),y:1.39+.23*Math.cos(i*.314),z:1.863,sx:.046,sy:.035,sz:.035,color:seasons.summer.flowers[i%5]})));
-  for(let i=0;i<5;i++){
-    const insect=new T.Group();summer.add(insect);
-    const bee=i>=3, wing=clay(bee?'#eef5df':['#dd7341','#ffe059','#8f60cf'][i]);
-    insect.name=bee?'Bee':'Butterfly';
-    mesh(insect,sphere,bee?gold:charcoal).scale.set(bee?.045:.032,.046,.114);
-    if(bee)for(const z of [-.045,.025])mesh(insect,sphere,charcoal,0,0,z).scale.set(.048,.049,.016);
-    const wings=[-1,1].map(side=>{
-      const pivot=new T.Group();insect.add(pivot);
-      if(bee){
-        mesh(pivot,sphere,wing,side*.075,.023,0).scale.set(.083,.012,.058);
-      }else{
-        const fore=mesh(pivot,sphere,wing,side*.127,0,.037);
-        fore.scale.set(.143,.018,.099);fore.rotation.y=-side*.43;
-        const hind=mesh(pivot,sphere,wing,side*.095,0,-.062);
-        hind.scale.set(.098,.019,.079);hind.rotation.y=side*.29;
-        mesh(pivot,sphere,charcoal,side*.20,.012,.051).scale.set(.027,.011,.029);
-        const antenna=mesh(insect,sphere,charcoal,side*.038,.026,.117);
-        antenna.scale.set(.011,.013,.046);antenna.rotation.y=side*.42;
-      }
-      return pivot;
-    });
-    movers.summer.push((t,a)=>{
-      insect.visible=a>0;
-      const path=t*(bee?1.07:.63)+i*2.39;
-      const bob=Math.sin(t*(bee?2.9:2.1)+i);
-      insect.position.set(Math.sin(path)*(bee?3.2:3.85),(bee?.52:1.37)+(i%3)*.31+bob*.24,2.50+Math.cos(path)*.51);
-      insect.rotation.y=Math.atan2(Math.cos(path)*(bee?3.2:3.85),-Math.sin(path)*.51);
-      insect.rotation.z=bob*.18;
-      const flap=Math.sin(t*(bee?35:13)+i*1.6);
-      wings.forEach((w,j)=>{w.rotation.z=(j?1:-1)*(.61+flap*(bee?.42:.60));});
-    });
-  }
-  batch(layers.autumn,leafGeometry(),new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.9}),
-    Array.from({length:125},(_,i)=>({x:(rng()-.5)*9.4,y:.023,z:1.52+rng()*1.53,sx:.065+rng()*.10,rx:-Math.PI/2,ry:rng()*6.28,color:seasons.autumn.leaves[i%5]})));
-  const winter=layers.winter;
-  for(const [x,z,r] of [[-2.95,2.35,.44],[3.3,1.98,.49],[-4.34,1,.31],[4.5,1.15,.37]]){
-    mesh(winter,sphere,snow,x,.035,z).scale.set(r,.10,r*.8);
-  }
-  const man=new T.Group();man.position.set(-2.95,0,2.35);winter.add(man);
-  for(const [y,s] of [[.27,.28],[.62,.22],[.9,.17]])mesh(man,sphere,snow,0,y,0).scale.setScalar(s);
-  mesh(man,new T.TorusGeometry(.135,.035,8,18),red,0,.76,0).rotation.x=Math.PI/2;
-  box(man,red,.08,.23,.043,.09,.66,.135).rotation.z=.22;
-  const nose=mesh(man,new T.ConeGeometry(.035,.14,9),orange,0,.89,.204);nose.rotation.x=Math.PI/2;
-  for(const x of [-.059,.059])mesh(man,sphere,charcoal,x,.944,.148).scale.setScalar(.022);
-  for(const y of [.40,.57,.65])mesh(man,sphere,charcoal,0,y,.211).scale.setScalar(.021);
-  mesh(man,new T.CylinderGeometry(.139,.15,.043,18),charcoal,0,1.039,0);
-  mesh(man,new T.CylinderGeometry(.09,.101,.136,15),charcoal,0,1.125,0);
-  const tree=new T.Group();tree.position.set(3.28,0,1.95);winter.add(tree);
-  box(tree,charcoal,.18,.28,.18,0,.14,0);
-  for(let i=0;i<4;i++)mesh(tree,new T.ConeGeometry(.61-i*.11,.90-i*.095,12),green,0,.54+i*.32,0);
-  const treeGlow=new T.MeshStandardMaterial({color:'#dd9c43',emissive:'#ffbc4c',emissiveIntensity:0});
-  const bulbMaterials=Array.from({length:4},()=>treeGlow.clone());
-  const bulbs=Array.from({length:26},(_,i)=>{
-    const a=i*2.4,r=.51-i*.013;return {x:Math.cos(a)*r,y:.32+i*.049,z:Math.sin(a)*r,sx:.049};
-  });
-  bulbMaterials.forEach((material,index)=>batch(tree,sphere,material,bulbs.filter((_,i)=>i%4===index)));
-  const starShape=new T.Shape();
-  for(let i=0;i<14;i++){
-    const a=i*Math.PI/7,r=i%2?.055:.144;
-    const x=Math.sin(a)*r,y=Math.cos(a)*r;
-    if(i===0)starShape.moveTo(x,y);else starShape.lineTo(x,y);
-  }starShape.closePath();
-  const starGeometry=new T.ExtrudeGeometry(starShape,{depth:.014,bevelEnabled:false});
-  const adventGlow=treeGlow.clone();
-  const stars=new T.Group();library.group.add(stars);
-  mesh(tree,starGeometry,treeGlow,0,1.66,0);
-  for(const x of [-3.03,-.97,.97,3.03]){
-    mesh(stars,starGeometry,adventGlow,x,x*x>4?1.69:2.08,x*x>4?1.325:1.84);
-  }
-  const bellGold=gold.clone(), bellRed=red.clone();
-  const bells=new T.Group();library.group.add(bells);bells.position.set(0,1.83,1.94);
+function band(p,m,w,d,y,h,x=0,z=0){box(p,m,w,h,d,x,y,z);}
+function volume(parent,name,x,z,w,d,h,openings={}){
+  const block=group(parent,name,x,0,z);
+  box(block,wallMat,w-.19,h,d-.19,0,h/2,0);
+  face(block,w,h,0,d/2,0,openings.west);
+  face(block,w,h,0,-d/2,Math.PI,openings.east);
+  face(block,d,h,w/2,0,Math.PI/2,openings.south);
+  face(block,d,h,-w/2,0,-Math.PI/2,openings.north);
+  band(block,trim,w+.12,d+.12,.14,.12);
+  return block;
+}
+function roof(parent,name,w,d,y,rise,alongX=false){
+  const p=group(parent,name,0,y,0,alongX?Math.PI/2:0);
+  const triangle=new T.Shape();
+  triangle.moveTo(-w/2,0);triangle.lineTo(w/2,0);triangle.lineTo(0,rise);triangle.closePath();
+  shapeMesh(p,triangle,d,wallMat,0,-.055,-d/2);
   for(const side of [-1,1]){
-    const bell=mesh(bells,new T.LatheGeometry([
-      new T.Vector2(.11,0),new T.Vector2(.083,.047),new T.Vector2(.06,.127),new T.Vector2(.036,.16),new T.Vector2(0,.177)
-    ],14),bellGold,side*.098,-.19,0);
-    bell.rotation.z=side*.28;
-    mesh(bell,sphere,bellGold,0,-.015,0).scale.setScalar(.027);
-    mesh(bells,sphere,bellRed,side*.074,.013,0).scale.set(.092,.042,.035);
-  }
-  for(let i=0;i<3;i++){
-    const balloon=new T.Group();winter.add(balloon);
-    balloon.position.set(-4.06+i*.25,0,1.80-.16*i);
-    const height=1.07+i*.31;
-    const string=new T.LineCurve3(new T.Vector3(),new T.Vector3(.08,height,0));
-    mesh(balloon,new T.TubeGeometry(string,1,.009,4,false),gold);
-    const mat=[red,green,gold][i];
-    mesh(balloon,sphere,mat,.08,height+.17,0).scale.set(.16,.211,.157);
-    mesh(balloon,new T.ConeGeometry(.039,.071,7),mat,.08,height,0);
-    movers.winter.push((t,a)=>{balloon.rotation.z=a*.19*Math.sin(t*1.6+i*.8);balloon.rotation.x=a*.092*Math.cos(t*1.23+i);});
-  }
-  return {
-    select(name){
-      for(const [key,layer] of Object.entries(layers))layer.visible=name===key;
-      stars.visible=bells.visible=library.roofSnow.visible=name==='winter';
-    },
-    update(name,t,awake,motion,ready){
-      layers[name].visible=ready;
-      stars.visible=bells.visible=ready&&name==='winter';
-      const a=motion?Math.min(1,awake):0;
-      for(const move of movers[name])move(t,a);
-      bells.rotation.z=a*Math.sin(t*2.35)*.38;
-      bells.rotation.x=a*Math.sin(t*2.35+.7)*.09;
-      const glow=Math.min(1.3,awake*.8);
-      adventGlow.emissiveIntensity=treeGlow.emissiveIntensity=glow;
-      if(name==='winter'){
-        bulbMaterials.forEach((material,index)=>{
-          const twinkle=.99+.37*a*Math.sin(t*(1.46+index*.17)+index*1.8);
-          material.emissiveIntensity=glow*twinkle;
-        });
-      }
+    const length=Math.hypot(w/2,rise), angle=-side*Math.atan2(rise,w/2);
+    const slope=box(p,roofMat,length+.13,.08,d+.16,side*w/4,rise/2+.033,0);
+    slope.rotation.z=angle;
+    for(let z=-d/2+.16;z<d/2;z+=.29){
+      const seam=box(p,seamMat,length+.045,.012,.014,side*w/4,rise/2+.081,z);
+      seam.rotation.z=angle;
     }
-  };
+  }
+  box(p,seamMat,.07,.07,d+.17,0,rise+.048,0);
 }
-
-function swayFlowers(stems,hearts,petals,offset,strength){
-  const bases=[stems,hearts,petals].map(batch=>{
-    const transform=new T.Matrix4();
-    return Array.from({length:batch.count},(_,i)=>{
-      batch.getMatrixAt(i,transform);
-      return transform.clone();
-    });
+function pyramid(parent,width,height,y){
+  const p=group(parent,'Lead-grey pyramidal roof',0,y,0);
+  mesh(p,new T.ConeGeometry(width/Math.SQRT2,height,4,1,false,Math.PI/4),roofMat,0,height/2,0);
+  const half=width/2;
+  for(let side=0;side<4;side++){
+    const plane=group(p,'Standing seams',0,0,0,side*Math.PI/2);
+    for(const offset of [-.54,-.27,0,.27,.54]){
+      const from=new T.Vector3(offset*half,0,half+.003);
+      const to=new T.Vector3(0,height+.004,0);
+      const line=mesh(plane,new T.CylinderGeometry(.009,.009,from.distanceTo(to),5),seamMat);
+      line.position.copy(from).lerp(to,.5);
+      line.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),to.sub(from).normalize());
+    }
+  }
+  mesh(p,new T.SphereGeometry(.067,10,7),metal,0,height+.068,0);
+  box(p,metal,.021,.34,.021,0,height+.22,0);
+  box(p,metal,.17,.025,.021,0,height+.29,0);
+}
+function tower(parent,x){
+  const lower=[{x:0,y:1.04,w:.25,h:.73},{x:0,y:2.27,w:.32,h:.83}];
+  const upper=[{x:-.26,y:4.29,w:.34,h:1.03,double:true},{x:.26,y:4.29,w:.34,h:1.03,double:true}];
+  const openings=[...lower,...upper];
+  const t=volume(parent,x<0?'Northwest tower':'Southwest tower',x,4.27,1.56,1.84,5.63,
+    {west:openings,east:upper,south:openings,north:openings});
+  for(const [y,h] of [[.28,.08],[1.91,.083],[3.77,.1],[4.12,.075],[5.41,.076],[5.61,.14]]){
+    band(t,trim,1.66,1.94,y,h);
+  }
+  for(const xSide of [-1,1]) for(const zSide of [-1,1])
+    box(t,trim,.145,5.40,.15,xSide*.752,2.77,zSide*.893);
+  for(let side=0;side<4;side++){
+    const p=group(t,'Tower corbel table',0,5.40,0,side*Math.PI/2);
+    for(let n=-3;n<=3;n++) box(p,trim,.086,.084,.085,n*.21,0,side%2?.807:.951);
+  }
+  pyramid(t,1.71,2.07,5.69);
+  group(t,'Bell pivot',0,4.76,0);
+}
+function apse(parent){
+  const p=group(parent,'Eastern apse',0,0,-4.76);
+  const radius=1.48;
+  const start=Math.PI/2;
+  const halfCylinder=(r,h,y,mat)=>mesh(p,new T.CylinderGeometry(r,r,h,52,1,false,start,Math.PI),mat,0,y,0);
+  halfCylinder(radius-.02,2.70,1.35,wallMat);
+  halfCylinder(radius+.08,.16,.13,trim);
+  const stones=new T.InstancedMesh(boxGeometry,coloredStone,14*19);
+  stones.castShadow=true;stones.receiveShadow=true;
+  for(let row=0;row<14;row++) for(let col=0;col<19;col++){
+    const angle=start+(col+.5+(row%2?.24:-.24))*Math.PI/19;
+    const i=row*19+col;
+    dummy.position.set(radius*Math.sin(angle),.23+row*.169,radius*Math.cos(angle));
+    dummy.rotation.set(0,angle,0);dummy.scale.set(.231,.159,.05);dummy.updateMatrix();
+    stones.setMatrixAt(i,dummy.matrix);stones.setColorAt(i,new T.Color(stone[(i*5+row)%stone.length]));
+  }
+  p.add(stones);
+  for(const [y,r,h] of [[.35,1.54,.08],[1.86,1.55,.105],[2.46,1.54,.10],[2.69,1.57,.14]]) halfCylinder(r,h,y,trim);
+  const arches=group(p,'Apse decorative arcade and windows');
+  for(let i=0;i<11;i++){
+    const angle=start+(i+.5)*Math.PI/11;
+    const pier=group(arches,'Arcade bay',Math.sin(angle)*1.51,0,Math.cos(angle)*1.51,angle);
+    arch(pier,.31,.44,0,1.95,.083,{blind:true});
+    mesh(pier,new T.CylinderGeometry(.039,.042,.41,9),trim,-.186,2.155,.044);
+    box(pier,trim,.095,.044,.087,-.186,2.34,.04);
+    box(pier,trim,.07,.085,.075,0,2.56,.04);
+    if([2,5,8].includes(i)) arch(pier,.30,.71,0,.86,.083);
+  }
+  const cap=mesh(p,new T.CylinderGeometry(.045,1.61,.80,52,1,false,start,Math.PI),roofMat,0,3.08,0);
+  cap.name='Half-conical apse roof';
+  for(let i=0;i<=14;i++){
+    const angle=start+i*Math.PI/14;
+    const a=new T.Vector3(1.603*Math.sin(angle),2.69,1.603*Math.cos(angle));
+    const b=new T.Vector3(.05*Math.sin(angle),3.49,.05*Math.cos(angle));
+    const rib=mesh(p,new T.CylinderGeometry(.01,.01,a.distanceTo(b),5),seamMat);
+    rib.position.copy(a).lerp(b,.5);
+    rib.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize());
+  }
+}
+function roundedRect(w,d,r) {
+  const x=w/2,z=d/2,s=new T.Shape();
+  s.moveTo(-x+r,-z);s.lineTo(x-r,-z);s.quadraticCurveTo(x,-z,x,-z+r);
+  s.lineTo(x,z-r);s.quadraticCurveTo(x,z,x-r,z);s.lineTo(-x+r,z);
+  s.quadraticCurveTo(-x,z,-x,z-r);s.lineTo(-x,-z+r);s.quadraticCurveTo(-x,-z,-x+r,-z);
+  return s;
+}
+function base(parent){
+  const p=group(parent,'Cobblestone display base');
+  for(const [w,d,y,depth,m] of [[8.0,13.8,.025,.29,slab],[7.9,13.7,.32,.11,ground]]){
+    const deck=mesh(p,new T.ExtrudeGeometry(roundedRect(w,d,.53),{
+      depth,bevelEnabled:true,bevelThickness:.024,bevelSize:.034,bevelSegments:2
+    }),m,0,y,0);
+    deck.rotation.x=-Math.PI/2;
+  }
+  const blocks=[];
+  for(let row=0;row<46;row++){
+    const z=(row-22.5)*.291;
+    for(let col=0;col<26;col++){
+      const x=(col-12.5)*.294+(row%2?.075:-.075);
+      if(Math.hypot(Math.max(0,Math.abs(x)-3.36),Math.max(0,Math.abs(z)-6.29))>.48)continue;
+      if((Math.abs(x)<1.9&&z>-4.7&&z<5.2)||(Math.abs(x)<2.9&&z>-3.3&&z<-.9))continue;
+      blocks.push([x,z]);
+    }
+  }
+  const cobbleGeom=new T.ExtrudeGeometry(roundedRect(.266,.262,.048),{
+    depth:.028,bevelEnabled:true,bevelThickness:.011,bevelSize:.007,bevelSegments:1,curveSegments:4
   });
-  const matrix=new T.Matrix4(), rotation=new T.Matrix4(), shift=new T.Matrix4();
-  return (t,a)=>{
-    for(let i=0;i<stems.count;i++){
-      const phase=t*2.2+i*.38+offset;
-      rotation.makeRotationZ(a*strength*Math.sin(phase));
-      shift.makeRotationX(a*strength*.47*Math.cos(phase*.81));
-      rotation.multiply(shift);
-      const x=bases[0][i].elements[12],z=bases[0][i].elements[14];
-      const e=rotation.elements;
-      e[12]=x-e[0]*x-e[8]*z;
-      e[13]=-e[1]*x-e[9]*z;
-      e[14]=z-e[2]*x-e[10]*z;
-      stems.setMatrixAt(i,matrix.multiplyMatrices(rotation,bases[0][i]));
-      hearts.setMatrixAt(i,matrix.multiplyMatrices(rotation,bases[1][i]));
-      for(let j=i*5;j<i*5+5;j++)petals.setMatrixAt(j,matrix.multiplyMatrices(rotation,bases[2][j]));
-    }
-    for(const batch of [stems,hearts,petals])batch.instanceMatrix.needsUpdate=true;
-  };
+  cobbleGeom.rotateX(-Math.PI/2);
+  const cobbles=new T.InstancedMesh(cobbleGeom,coloredStone,blocks.length);
+  const paving=['#b8ab9b','#a89a89','#b2a396','#bfb09e','#a59785','#b6a998'];
+  for(const [i,[x,z]] of blocks.entries()){
+    dummy.position.set(x,.423+(i%5)*.001,z);dummy.scale.set(1,1,1);
+    dummy.rotation.set(0,((i*7)%11-5)*.012,0);dummy.updateMatrix();
+    cobbles.setMatrixAt(i,dummy.matrix);cobbles.setColorAt(i,new T.Color(paving[(i*11+Math.floor(i/8))%paving.length]));
+  }
+  cobbles.receiveShadow=true;
+  p.add(cobbles);
 }
 
-return {decorate};
-})();
-const Particles=(()=>{
-const T=Three;
-const {leafGeometry}=Ivy;
-const {random}=Art;
-
-function particles(root){
-  const count=12,rng=random(307);
-  const seeds=Array.from({length:count},()=>[rng(),rng(),rng(),rng()]);
-  const data=new Float32Array(count*3),geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.BufferAttribute(data,3).setUsage(T.DynamicDrawUsage));
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-  const ctx=canvas.getContext('2d'),fade=ctx.createRadialGradient(16,16,1,16,16,15);
-  fade.addColorStop(0,'#fff');fade.addColorStop(.55,'#ffffffcd');fade.addColorStop(1,'#ffffff00');
-  ctx.fillStyle=fade;ctx.fillRect(0,0,32,32);
-  const material=new T.PointsMaterial({map:new T.CanvasTexture(canvas),size:.10,transparent:true,depthWrite:false,alphaTest:.02});
-  const cloud=new T.Points(geometry,material);cloud.frustumCulled=false;root.add(cloud);
-  cloud.name='Discovery sparks';
-
-  const effects={
-    spring:makeFall('Spring petals',petalGeometry(),52,['#f39ab3','#ffc4d4','#fff7ef'],.145,.43),
-    autumn:makeFall('Autumn leaves',leafGeometry(),58,['#ae3227','#ce4d2d','#e1792c','#e7a033'],.186,.57),
-    winter:makeFall('Snowfall',new T.IcosahedronGeometry(1,0),126,['#f7fcff','#edf7ff','#fff'],.057,.51)
-  };
-  function makeFall(name,shape,total,palette,size,speed){
-    // Pale flakes remain legible on the light squares of the checkerboard.
-    const snowy=name==='Snowfall';
-    const ink=new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false});
-    const flakes=new T.InstancedMesh(shape,ink,total);
-    flakes.name=name;flakes.frustumCulled=false;flakes.visible=false;
-    const dummy=new T.Object3D();
-    const seeds=Array.from({length:total},(_,i)=>{
-      const color=new T.Color(palette[i%palette.length]);
-      if(snowy&&i%3===0)color.set('#acbed4');
-      flakes.setColorAt(i,color);
-      return {x:(rng()-.5)*9.7,y:rng(),z:i%4===0?-2.65+rng()*.75:2.08+rng()*1.34,
-        phase:rng()*Math.PI*2,scale:size*(.65+rng()*.68),rate:speed*(.71+rng()*.64)};
-    });
-    flakes.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    root.add(flakes);
-    return {flakes,update(t){
-      for(const [i,p] of seeds.entries()){
-        const travel=p.y-t*p.rate/5.65, loop=travel-Math.floor(travel);
-        const fade=Math.min(1,loop*24,(1-loop)*18);
-        const phase=t*(snowy?1.12:1.55)+p.phase;
-        dummy.position.set(p.x+Math.sin(phase)*.56,.075+5.65*loop,p.z+Math.cos(phase*.75)*.32);
-        dummy.rotation.set(phase*.77,phase*.57,phase*(i%2===0?.81:-.71));
-        dummy.scale.setScalar(p.scale*fade);
-        dummy.updateMatrix();flakes.setMatrixAt(i,dummy.matrix);
-      }
-      flakes.instanceMatrix.needsUpdate=true;
-    }};
-  }
-
-  return function update(t,season,discovery,awake,motion){
-    cloud.visible=discovery&&motion;
-    if(cloud.visible){
-      material.color.set('#f8bd5b');material.size=.13;material.opacity=.74;
-      for(let i=0;i<count;i++){
-        const [x,y,z,phase]=seeds[i],flow=t*.23+phase*6;
-        data[i*3]=(x-.5)*5+Math.sin(flow)*.48;
-        data[i*3+1]=.12+y*.46+Math.sin(flow*2)*.08;
-        data[i*3+2]=(z-.5)*5.9+Math.cos(flow)*.30;
-      }
-      geometry.attributes.position.needsUpdate=true;
-    }
-    for(const [name,effect] of Object.entries(effects)){
-      effect.flakes.visible=motion&&awake>0&&name===season;
-      if(effect.flakes.visible)effect.update(t);
-    }
-  };
-}
-
-function petalGeometry(){
-  const petal=new T.Shape();
-  petal.moveTo(0,-.7);
-  petal.bezierCurveTo(-.64,-.25,-.68,.74,-.27,.77);
-  petal.quadraticCurveTo(-.08,.83,0,.65);
-  petal.quadraticCurveTo(.12,.84,.30,.75);
-  petal.bezierCurveTo(.64,.62,.56,-.30,0,-.7);
-  const geometry=new T.ShapeGeometry(petal,8);
-  const positions=geometry.attributes.position;
-  for(let i=0;i<positions.count;i++){
-    const x=positions.getX(i), y=positions.getY(i);
-    positions.setZ(i,.23*y*y-.34*x*x);
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-return {particles};
-})();
-const Awakening=(()=>{
-const clamp = (x,min=0,max=1)=>Math.max(min,Math.min(max,x));
-function awakening(model,panes,{onStage,clippingPlanes}){
-  let stage,elapsed=0,awake=0;
-  const setStage=name=>{stage=name;onStage(name);};
-  function replay(reduced=false){
-    elapsed=awake=0;
-    for(const {material} of panes)material.emissiveIntensity=0;
-    model.visible=reduced;
-    model.position.y=0;model.scale.setScalar(1);
-    clippingPlanes.length=0;
-    setStage(reduced?'sleeping':'discovery');
-  }
-  function wake(){
-    if(stage==='sleeping'){setStage('awake');return true;}
-    return false;
-  }
-  function update(dt,reduced,plane){
-    elapsed+=dt;
-    if(stage==='discovery'&&elapsed>=.75){model.visible=true;clippingPlanes.push(plane);setStage('emergence');}
-    if(stage==='emergence'){
-      const p=clamp((elapsed-.75)/1.62);
-      model.position.y=-4.85*Math.pow(1-p,3)+.19*Math.sin(Math.PI*p)*Math.sin(Math.PI*p)*p;
-      model.scale.setScalar(.955+.045*p);
-      if(p===1){clippingPlanes.length=0;setStage('sleeping');}
-    }
-    if(stage==='awake'){
-      awake=reduced?3:Math.min(3,awake+dt);
-      for(const {material,order} of panes)material.emissiveIntensity=1.48*clamp((awake-order*1.50)/.65);
-    }
-    return {stage,awake};
-  }
-  return {replay,wake,update,get stage(){return stage;}};
-}
-
-return {awakening};
-})();
-const Studio=(()=>{
-const T=Three;
-const {OrbitControls}=Orbit;
-
-function studio(host){
-  const scene=new T.Scene();
-  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
-  renderer.localClippingEnabled=true;
-  renderer.setClearColor(0,0);renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.65));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-  const camera=new T.PerspectiveCamera(36,1,.1,80);
-  const dom=renderer.domElement;host.append(dom);
-  dom.setAttribute('aria-label','3D library preview');
-  const controls=new OrbitControls(camera,dom);
-  controls.enablePan=false;controls.touches.TWO=T.TOUCH.DOLLY_ROTATE;controls.enableDamping=true;
-  controls.minPolarAngle=.36;controls.maxPolarAngle=Math.PI*.49;
-  controls.minDistance=7;controls.maxDistance=32;
-  const hemi=new T.HemisphereLight('#fff1dc','#817372',2.2);scene.add(hemi);
-  const key=new T.DirectionalLight('#fff3df',2.3);key.position.set(-4,9,5);scene.add(key);
-  key.castShadow=true;
-  Object.assign(key.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.25,far:22});
-  key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1024,1024);
-  key.shadow.normalBias=.028;key.shadow.bias=-.00015;key.shadow.radius=2;
-  const rim=new T.DirectionalLight('#ffe4cd',.75);rim.position.set(3,5,-5);scene.add(rim);
-  function reset(){
-    controls.target.set(0,1.93,0);
-    const distance=Math.max(14.6,17.2/camera.aspect);
-    camera.position.set(distance*.29,1.93+distance*.245,distance*.93);
-    controls.update();
-  }
-  let aspect;
-  const observer=new ResizeObserver(()=>{
-    const w=host.clientWidth,h=host.clientHeight;
-    if(!w||!h)return;
-    camera.aspect=w/h;camera.updateProjectionMatrix();
-    renderer.setSize(w,h,false);
-    if(!aspect||Math.abs(aspect-camera.aspect)>.35)reset();
-    aspect=camera.aspect;
-  });observer.observe(host);
-  const raycaster=new T.Raycaster(), cursor=new T.Vector2();
-  function hit(event,objects){
-    const bounds=dom.getBoundingClientRect();
-    cursor.set(2*(event.clientX-bounds.left)/bounds.width-1,1-2*(event.clientY-bounds.top)/bounds.height);
-    raycaster.setFromCamera(cursor,camera);
-    return raycaster.intersectObjects(objects,true).some(hit=>hit.object.visible);
-  }
-  function light(config,dusk){
-    renderer.toneMappingExposure=config.exposure*(dusk?.78:1);
-    hemi.color.set(dusk?'#b8c2fa':config.sky);hemi.intensity=dusk?1.12:1.75;
-    key.color.set(dusk?'#c2baf4':config.sky);key.intensity=dusk?1.28:2.05;
-    rim.intensity=dusk?.36:.74;
-  }
-  return {scene,renderer,dom,controls,camera,reset,hit,light,render(){controls.update();renderer.render(scene,camera);}};
-}
-
-return {studio};
-})();
-const Miniature=(()=>{
-const T=Three;
-const {box,clay,mergeStatic}=Art;
-const {buildLibrary}=Library;
-const {growIvy}=Ivy;
-const {decorate}=Decor;
-const {particles}=Particles;
-const {seasons}=Seasons;
-const {awakening}=Awakening;
-
-function miniature(onStage){
-  const root=new T.Group();root.name='Little Lund / No.001 / ground anchor';
-  const base=clay('#855b43'), lawn=clay('#779344'), path=clay('#baaa91');
-  const ground=new T.Group();ground.position.y=-.018;root.add(ground);
-  box(ground,base,10.12,.43,6.53,0,-.238,.22,.21);
-  box(ground,lawn,10.08,.16,6.48,0,-.067,.22,.078);
-  box(ground,path,1.85,.039,1.32,0,.017,2.77,.018);
-  const foundation=new T.Group();root.add(foundation);
-  const library=buildLibrary(foundation);
-  const ivy=growIvy(library.facades,seasons);
-  const decor=decorate(root,seasons,library);
-  mergeStatic(library.group,new Set([
-    ...library.panes.map(({point})=>point),
-    ...library.group.children.filter(child=>child.isGroup&&!library.facades.some(wall=>wall.face===child))
-      .flatMap(group=>{const parts=[];group.traverse(item=>parts.push(item));return parts;})
-  ]));
-  mergeStatic(library.roofSnow);
-  const clippingPlanes=[];
-  library.group.traverse(item=>{
-    if(item.isMesh&&!item.material.clippingPlanes){
-      item.material.clippingPlanes=clippingPlanes;
-      item.material.clipShadows=true;
-    }
+function createCathedral(){
+  const root=new T.Group();
+  root.name='LITTLE LUND No.002 — The Cathedral';
+  base(root);
+  const building=group(root,'Cathedral architecture',0,.46,0);
+  const towers=group(building,'Western towers');
+  tower(towers,-1.23);tower(towers,1.23);
+  const entry=volume(building,'Westwork and main portal',0,4.21,1.38,1.72,3.64,{
+    west:[{x:0,y:.13,w:.88,h:1.49,door:true},{x:0,y:2.12,w:.44,h:.76,double:true}]
   });
-  const drift=particles(root);
-  const sequence=awakening(foundation,library.panes,{onStage,clippingPlanes});
-  const plane=new T.Plane(new T.Vector3(0,1,0),0);
-  let name,elapsed=0,transition=0;
-  let target=new T.Color();
-  function select(season,reduced){
-    name=season;
-    target=new T.Color(seasons[name].ground);
-    decor.select(name);ivy.select(name);
-    transition=reduced?0:1.38;
-    if(reduced){lawn.color.copy(target);ivy.update(0,true);}
-  }
-  function update(dt,reduced,groundMatrix){
-    if(groundMatrix)plane.setComponents(0,1,0,0).applyMatrix4(groundMatrix);
-    elapsed+=dt;
-    const {stage,awake}=sequence.update(dt,reduced,plane);
-    if(transition>0){
-      transition-=dt;
-      lawn.color.lerp(target,1-Math.exp(-dt*7));
-      ivy.update(dt,transition<=0);
-      if(transition<=0)lawn.color.copy(target);
+  for(const [y,h] of [[1.87,.072],[2.99,.084],[3.55,.109]]) band(entry,trim,1.53,1.86,y,h);
+  roof(entry,'Westwork gable',1.69,1.73,3.58,.65);
+  const gallery=group(entry,'Westwork blind arcade',0,0,.892);
+  for(const x of [-.50,-.25,0,.25,.50]) arch(gallery,.151,.30,x,3.14,.056,{blind:true});
+  box(entry,trim,.036,.235,.039,0,4.30,.855);
+  box(entry,trim,.145,.035,.039,0,4.342,.855);
+  for(let step=0;step<3;step++) box(building,trim,1.43-step*.06,.047,.53-step*.13,0,.023+step*.043,5.21-step*.066);
+  const naveWindows=[-2.67,-1.62,-.57,.48,1.53,2.58].map(x=>({x,y:2.34,w:.34,h:.70}));
+  const nave=volume(building,'Central nave',0,.62,2.43,6.51,3.27,{north:naveWindows,south:naveWindows});
+  roof(nave,'Nave roof',2.62,6.66,3.26,1.06);
+  for(const sign of [-1,1]){
+    const windows=[-2.29,-1.31,-.34,.64,1.61,2.56].map(x=>({x,y:.67,w:.30,h:.66}));
+    const aisle=volume(building,sign<0?'North side aisle':'South side aisle',sign*1.49,.60,1.07,6.44,1.73,
+      sign<0?{north:windows}:{south:windows});
+    const lean=box(aisle,roofMat,1.38,.085,6.54,-sign*.04,1.98,0);
+    lean.rotation.z=-sign*.41;
+    for(let z=-2.9;z<3.1;z+=.35){
+      const line=box(aisle,seamMat,1.34,.013,.012,-sign*.04,2.027,z);
+      line.rotation.z=-sign*.41;
     }
-    decor.update(name,elapsed,stage==='awake'?awake:0,!reduced,stage!=='discovery'&&stage!=='emergence');
-    drift(elapsed,name,stage==='discovery',awake,!reduced);
+    for(const x of [-2.84,-1.84,-.86,.13,1.12,2.09,2.94]){
+      box(aisle,trim,.115,1.62,.12,sign*.55,.85,x);
+    }
   }
-  return {root,foundation,sequence,select,update};
+  const transept=volume(building,'North and south transepts',0,-2.61,5.78,1.87,3.23,{
+    south:[{x:0,y:.08,w:.61,h:1.17,door:true},{x:0,y:1.81,w:.53,h:.91,double:true}],
+    north:[{x:0,y:.08,w:.57,h:1.12,door:true},{x:0,y:1.84,w:.47,h:.86,double:true}]
+  });
+  roof(transept,'Transept roofs',2.02,5.82,3.24,.96,true);
+  band(transept,trim,5.89,1.98,3.15,.095);
+  for(const x of [-2.87,2.87]) for(const z of [-.87,.87]) box(transept,trim,.15,3.08,.14,x,1.65,z);
+  const choir=volume(building,'Eastern choir',0,-4.12,2.97,1.47,3.28,{
+    north:[{x:0,y:1.52,w:.39,h:.8}],south:[{x:0,y:1.52,w:.39,h:.8}],
+    east:[{x:0,y:2.85,w:.23,h:.35}]
+  });
+  roof(choir,'Choir roof',3.08,1.58,3.25,.78);
+  apse(building);
+  group(root,'Future pigeon origin',0,5.1,-.4);
+  return root;
 }
 
-return {miniature};
+return {createCathedral};
 })();
-const Soundscape=(()=>{
-const clips={
-  spring:['bird','breeze','bird','green'],
-  summer:['bee','green','bird','insects'],
-  autumn:['dry','autumnWind','distant'],
-  winter:['christmas','sleigh','winterWind','magic']
-};
-const notes={
-  recognize:[[0,784,.25,.48],[.09,1175,.31,.32],[.17,1568,.28,.19]],
-  emerge:[[0,196,.58,.33],[.12,294,.54,.32],[.27,392,.43,.28],[.4,587,.34,.21],[.53,784,.26,.12]],
-  wake:[[0,392,.8,.36],[.14,494,.73,.32],[.29,587,.62,.27],[.48,784,.49,.21]],
-  change:[[0,659,.25,.33],[.1,880,.31,.24]],
-  distant:[[0,392,1.08,.24],[.43,494,.9,.19]],
-  christmas:[[0,988,.62,.3],[.21,1319,.57,.27],[.44,1568,.58,.2]],
-  sleigh:[[0,1800,.21,.23],[.11,2150,.19,.24],[.24,1680,.2,.24],[.38,2380,.26,.17]],
-  magic:[[0,1175,.42,.25],[.12,1760,.43,.22],[.27,2349,.34,.16]]
-};
-const length={recognize:.48,emerge:.82,wake:1,change:.43,distant:1.35,christmas:1.05,sleigh:.69,magic:.63,
-  bird:1.24,bee:.91,insects:1.16,breeze:1.55,green:1.16,dry:1.18,autumnWind:1.7,winterWind:1.8};
-const tau=Math.PI*2;
-const envelope=(t,d,attack=.035,release=.14)=>Math.max(0,Math.min(1,t/attack,(d-t)/release));
+const Audio=(()=>{
+const RATE=22050;
+const TAU=Math.PI*2;
+const KEY='little-lund-cathedral-sound';
 
-function synthesize(context,name){
-  const rate=22050,duration=length[name];
-  const buffer=context.createBuffer(1,Math.ceil(rate*duration),rate);
-  const samples=buffer.getChannelData(0);
-  let seed=213,slow=0,fast=0;
-  for(let i=0;i<samples.length;i++){
-    const t=i/rate;
-    let v=0;
-    if(notes[name]){
-      for(const [offset,hz,d,volume] of notes[name]){
-        const age=t-offset;
-        if(age<0||age>=d)continue;
-        v+=volume*envelope(age,d,.012,.16)*Math.exp(-age*3.6)*
-          (.81*Math.sin(tau*hz*age)+.12*Math.sin(tau*hz*2.01*age)+.07*Math.sin(tau*hz*3.46*age));
-      }
-    }else if(name==='bird'){
-      for(const [offset,hz,d] of [[.06,1880,.18],[.32,2420,.15],[.56,2090,.22],[.89,2600,.17]]){
-        const age=t-offset;
-        if(age>=0&&age<d){
-          const phase=tau*(hz*age+780*age*age+64*age*Math.sin(16*age));
-          v+=.31*envelope(age,d,.022,.054)*(Math.sin(phase)+.12*Math.sin(phase*2));
-        }
-      }
-    }else if(name==='bee'){
-      const phase=tau*(107*t+1.6*Math.sin(t*5));
-      v=.19*envelope(t,duration,.21,.26)*(.62*Math.sin(phase)+.24*Math.sin(phase*2)+.14*Math.sin(phase*4))*(.7+.3*Math.sin(tau*24*t));
-    }else if(name==='insects'){
-      const pulse=Math.max(0,Math.sin(tau*5*t))**3;
-      v=.15*pulse*envelope(t,duration,.1,.25)*(.8*Math.sin(tau*3500*t)+.2*Math.sin(tau*4200*t));
-    }else{
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-      const white=seed/2147483648-1;
-      slow+=.045*(white-slow);
-      fast+=.22*(white-fast);
-      const gust=1-.45*Math.cos(tau*t/duration);
-      if(name==='green'||name==='dry'){
-        const flutter=Math.max(0,Math.sin(tau*(name==='dry'?8:4.5)*t+.8*Math.sin(t*26)));
-        v=(name==='dry'?.44:.37)*(fast-slow+.23*white)*(.3+.7*flutter)*envelope(t,duration,.12,.27);
-      }else{
-        const tone=name==='winterWind'?.025*Math.sin(tau*(236*t+16*t*t)):0;
-        v=(.72*slow+.19*fast+tone)*gust*envelope(t,duration,.36,.48);
+function bellPCM(mode='noon'){
+  const dusk=mode==='dusk';
+  const note=dusk?115:132;
+  const strikes=dusk?[0,1.58]:[0,1.29,2.58];
+  const duration=strikes.at(-1)+5.6;
+  const output=new Float32Array(Math.ceil(RATE*duration));
+  const partials=[
+    [.5,.31,2.75],[1,.26,2.35],[1.196,.20,1.74],[1.498,.12,1.19],
+    [2.002,.155,.98],[2.665,.09,.63],[3.022,.08,.54],[4.17,.062,.28],
+    [5.43,.046,.16],[8.05,.026,.08],[12.25,.019,.042]
+  ];
+  for(const [index,strike] of strikes.entries()){
+    const origin=Math.round(strike*RATE);
+    for(const [ratio,amp,decay] of partials){
+      const samples=Math.min(output.length-origin,Math.ceil(RATE*decay*5.8));
+      const omega=TAU*note*ratio/RATE;
+      for(let i=0;i<samples;i++){
+        const t=i/RATE;
+        const attack=Math.min(1,t/(.011+ratio*.0003));
+        output[origin+i]+=amp*attack*Math.exp(-t/decay)*Math.sin(omega*i+ratio*.31)*(.43-index*.034);
       }
     }
-    samples[i]=Math.max(-1,Math.min(1,v));
   }
-  return buffer;
+  return output;
 }
 
-function createSoundscape(){
-  let context,bus,voice,retiring,season,timer,active=false,awake=false,enabled=true,previous;
-  try{enabled=localStorage.getItem('little-lund-sound')!=='off';}catch{}
+function ambiencePCM(mode){
+  const output=new Float32Array(RATE*2);
+  if(mode==='dawn'||mode==='noon'){
+    const chirps=mode==='dawn'?[[.03,.15,1750],[.22,.19,2200],[.54,.12,2450],[.72,.23,1850]]:[[.1,.14,1520],[.32,.19,1900]];
+    for(const [start,length,pitch] of chirps){
+      let phase=0;
+      for(let i=0;i<length*RATE;i++){
+        const p=i/(length*RATE);
+        phase+=TAU*(pitch+430*Math.sin(Math.PI*p)+90*Math.sin(p*15))/RATE;
+        output[Math.floor(start*RATE)+i]+=.08*Math.sin(Math.PI*p)**1.8*(Math.sin(phase)+.12*Math.sin(phase*2));
+      }
+    }
+  }else{
+    let filtered=0;
+    for(let i=0;i<output.length;i++){
+      filtered=.982*filtered+.018*(Math.random()*2-1);
+      output[i]=filtered*Math.sin(Math.PI*i/output.length)**2*.38;
+    }
+  }
+  return output;
+}
+
+function clockPCM(){
+  const output=new Float32Array(RATE*18);
+  let seed=381;
+  for(const start of [.52,1.19,1.86,2.25,2.56,6.81,10.43,14.4,16.3]){
+    for(let i=0;i<.23*RATE;i++){
+      const t=i/RATE;
+      seed=(Math.imul(seed,1664525)+1013904223)|0;
+      const at=Math.floor(start*RATE)+i;
+      output[at]+=(.07*Math.sin(TAU*614*t)+.028*Math.sin(TAU*921*t)+.051*seed/2147483648)*Math.exp(-t*32);
+    }
+  }
+  const phrases=[
+    [2.78,1.46,[50,57,62,65]],[4.25,.78,[50,57,62,67]],[5.06,.78,[48,55,60,65]],
+    [5.87,1.46,[46,53,58,62]],[7.38,.79,[45,52,57,61]],[8.18,.81,[45,52,57,64]],
+    [9.02,1.46,[50,57,62,65]],[10.49,.77,[50,57,62,69]],[11.3,.81,[46,53,58,67]],
+    [12.13,1.42,[48,55,60,64]],[13.62,.76,[45,52,57,61]],[14.4,2.32,[50,57,62,65,69]]
+  ];
+  for(const [start,length,notes] of phrases){
+    for(const [voice,note] of notes.entries()){
+      const offset=Math.floor((start+voice*.022)*RATE);
+      const f=440*2**((note-69)/12);
+      for(let i=0;i<(length+.21)*RATE;i++){
+        const t=i/RATE;
+        const envelope=Math.min(1,t/.09)*Math.max(0,Math.min(1,(length+.21-t)/.24));
+        const angle=TAU*f*t;
+        const pipe=Math.sin(angle)+.27*Math.sin(angle*2.002)+.10*Math.sin(angle*3)+.038*Math.sin(angle*4.004);
+        output[offset+i]+=envelope*pipe*(voice===0?.033:.025);
+      }
+    }
+  }
+  return output;
+}
+
+function createAudio(){
+  let context,bus,room,activeBell,activeAmbient,activeClock;
   const buffers=new Map();
-
-  function unlock(){
-    const Audio=window.AudioContext||window.webkitAudioContext;
-    if(!Audio)return;
+  let muted=false;
+  try{muted=localStorage.getItem(KEY)==='muted';}catch{}
+  function activate(){
+    const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
+    if(!Constructor)return;
     try{
       if(!context){
-        context=new Audio();
+        try{if(globalThis.navigator?.audioSession)navigator.audioSession.type='playback';}catch{}
+        context=new Constructor();
         bus=context.createGain();
-        bus.gain.value=.20;
+        bus.gain.value=muted?0:.8;
         bus.connect(context.destination);
+        const reverb=context.createConvolver();
+        const length=Math.floor(context.sampleRate*3.1);
+        const impulse=context.createBuffer(2,length,context.sampleRate);
+        for(let channel=0;channel<2;channel++){
+          const track=impulse.getChannelData(channel);
+          const onset=Math.floor(context.sampleRate*(channel?.031:.024));
+          for(let i=onset;i<length;i++)track[i]=(Math.random()*2-1)*(1-i/length)**3.6;
+        }
+        reverb.buffer=impulse;
+        room=context.createGain();
+        room.gain.value=.29;
+        room.connect(reverb);
+        reverb.connect(bus);
       }
       if(context.state!=='running')context.resume().catch(()=>{});
-    }catch{}
+    }catch(error){console.warn('Cathedral audio unavailable',error);}
   }
-
-  function cancel(fade=0){
-    clearTimeout(timer);
-    timer=undefined;
-    if(!fade&&retiring){
-      retiring.gain.gain.cancelScheduledValues(context.currentTime);
-      retiring.gain.gain.setValueAtTime(0,context.currentTime);
-      retiring.source.stop(context.currentTime);
-      retiring=undefined;
+  function play(key,make,level,offset=0){
+    if(muted||!context||context.state==='closed')return null;
+    if(!buffers.has(key)){
+      const pcm=make();
+      const buffer=context.createBuffer(1,pcm.length,RATE);
+      buffer.copyToChannel(pcm,0);
+      buffers.set(key,buffer);
     }
-    if(!voice)return;
-    const {source,gain}=voice;
-    if(fade)retiring=voice;
-    voice=undefined;
-    const now=context.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    if(fade){
-      gain.gain.setValueAtTime(gain.gain.value,now);
-      gain.gain.linearRampToValueAtTime(0,now+fade);
-    }else gain.gain.setValueAtTime(0,now);
-    source.stop(now+fade);
+    const source=context.createBufferSource();
+    source.buffer=buffers.get(key);
+    const gain=context.createGain();
+    gain.gain.value=level;
+    source.connect(gain);gain.connect(bus);gain.connect(room);
+    source.onended=()=>{source.disconnect();gain.disconnect();};
+    if(offset>=source.buffer.duration){source.disconnect();gain.disconnect();return null;}
+    source.start(0,offset);
+    return source;
   }
-
-  function play(name){
-    if(!active||!enabled||context?.state!=='running'||voice||retiring)return;
-    if(!buffers.has(name))buffers.set(name,synthesize(context,name));
-    const source=context.createBufferSource(), gain=context.createGain();
-    source.buffer=buffers.get(name);
-    source.connect(gain);gain.connect(bus);
-    voice={source,gain};
-    source.onended=()=>{
-      source.disconnect();gain.disconnect();
-      if(voice?.source===source)voice=undefined;
-      if(retiring?.source===source)retiring=undefined;
-    };
-    source.start();
+  function stopAmbient(){
+    activeAmbient?.stop();
+    activeAmbient=null;
   }
-
-  function schedule(){
-    clearTimeout(timer);
-    timer=undefined;
-    if(!active||!enabled||!awake||!clips[season])return;
-    timer=setTimeout(()=>{
-      const available=clips[season].filter(name=>name!==previous);
-      const next=available[Math.floor(Math.random()*available.length)];
-      play(next);
-      previous=next;
-      schedule();
-    },5500+Math.random()*10000);
+  function stopClock(){
+    activeClock?.stop();
+    activeClock=null;
   }
-
-  function update(isTracked,isAwake){
-    const next=isTracked&&!document.hidden;
-    if(next===active&&isAwake===awake)return;
-    active=next;awake=isAwake;
-    if(!active)cancel(.18);
-    else schedule();
-  }
-
-  function cue(name){
-    if(!active||!enabled)return;
-    cancel();
-    play(name);schedule();
-  }
-
-  function select(name){
-    if(name===season)return;
-    const changed=Boolean(season);
-    season=name;
-    previous=undefined;
-    if(changed)cancel();
-    if(changed)play('change');
-    schedule();
-  }
-
-  function toggle(){
-    enabled=!enabled;
-    try{localStorage.setItem('little-lund-sound',enabled?'on':'off');}catch{}
-    if(!enabled)cancel();
-    else{unlock();schedule();}
-    return enabled;
-  }
-
-  function close(){
-    cancel();
-    active=awake=false;
-    season=previous=undefined;
-    if(context)context.close().catch(()=>{});
-    context=bus=undefined;
-    buffers.clear();
-  }
-
-  return {unlock,update,cue,select,toggle,close,get enabled(){return enabled;}};
+  return {
+    stopClock,
+    stopBell(){activeBell?.stop();activeBell=null;},
+    clock(offset=0){
+      stopClock();
+      const source=play('clock-performance',clockPCM,.94,offset);
+      activeClock=source;
+      source?.addEventListener('ended',()=>{if(activeClock===source)activeClock=null;},{once:true});
+    },
+    activate,stopAmbient,get muted(){return muted;},
+    toggle(){
+      muted=!muted;
+      try{localStorage.setItem(KEY,muted?'muted':'on');}catch{}
+      if(bus)bus.gain.setTargetAtTime(muted?0:.8,context.currentTime,.018);
+      if(muted) stopAmbient();
+      return muted;
+    },
+    bell(mode){
+      if(activeBell)return;
+      stopAmbient();
+      const variant=mode==='dusk'?'dusk':'noon';
+      const source=play(variant,()=>bellPCM(variant),.82);
+      activeBell=source;
+      source?.addEventListener('ended',()=>{if(activeBell===source)activeBell=null;},{once:true});
+    },
+    ambient(mode){
+      if(activeBell||activeAmbient||context?.state!=='running')return;
+      activeAmbient=play('ambient-'+mode,()=>ambiencePCM(mode),.38);
+      const source=activeAmbient;
+      source?.addEventListener('ended',()=>{if(activeAmbient===source)activeAmbient=null;},{once:true});
+    }
+  };
 }
 
-return {createSoundscape};
+return {bellPCM,clockPCM,createAudio};
+})();
+const Time=(()=>{
+const T=Three;
+
+const times=['dawn','noon','dusk','midnight'];
+const modes={
+  dawn:{sky:'#ffe5c9',horizon:'#d9aeb6',key:'#ffc793',hemi:'#ffe2de',fill:'#e5c4db',power:2.05,ambient:1.55,position:[-10,6,-5],mist:.21,night:0},
+  noon:{sky:'#fffdf5',horizon:'#e1dacb',key:'#fff2dc',hemi:'#fff8eb',fill:'#f0edff',power:2.45,ambient:1.72,position:[-6,13,7],mist:0,night:0},
+  dusk:{sky:'#ffdbac',horizon:'#bc867e',key:'#ffac65',hemi:'#ffd5ab',fill:'#dfb6b5',power:2.5,ambient:1.24,position:[-12,5,6],mist:0,night:0},
+  midnight:{sky:'#384666',horizon:'#161e36',key:'#a5bdff',hemi:'#99adf6',fill:'#91aafa',power:1.05,ambient:.74,position:[-5,10,-8],mist:0,night:1}
+};
+const colors=['sky','horizon','key','hemi','fill'];
+const numeric=['power','ambient','mist','night'];
+const blend=T.MathUtils.lerp;
+const clamp=value=>T.MathUtils.clamp(value,0,1);
+const TAU=Math.PI*2;
+function group(parent,name){
+  const node=new T.Group();node.name=name;parent.add(node);return node;
+}
+function mesh(parent,geometry,material,x=0,y=0,z=0){
+  const node=new T.Mesh(geometry,material);node.position.set(x,y,z);parent.add(node);return node;
+}
+function basic(color){return new T.MeshBasicMaterial({color});}
+function mistMap(){
+  const size=64;
+  const bytes=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=4*(x+y*size);
+    const r=Math.hypot((x-31.5)/32,(y-31.5)/32);
+    bytes.set([255,250,242,Math.round(255*Math.max(0,1-r)**2.4)],i);
+  }
+  const map=new T.DataTexture(bytes,size,size);
+  map.needsUpdate=true;
+  return map;
+}
+function pigeon(parent){
+  const p=group(parent,'Flying pigeon');
+  const gray=basic('#777d88'), head=basic('#5e6876'), wing=basic('#a6a8ad'), band=basic('#525965');
+  const oval=new T.SphereGeometry(1,10,7);
+  mesh(p,oval,gray).scale.set(.13,.108,.26);
+  mesh(p,oval,head,0,.065,.185).scale.set(.084,.082,.095);
+  mesh(p,new T.ConeGeometry(.035,.106,6),basic('#a89480'),0,.052,.273).rotation.x=Math.PI/2;
+  mesh(p,oval,band,0,-.017,-.239).scale.set(.115,.033,.15);
+  const wings=[];
+  for(const s of [-1,1]){
+    const joint=group(p,'Wing hinge');
+    joint.position.x=s*.074;
+    const shape=new T.Shape();
+    shape.moveTo(0,.1);shape.quadraticCurveTo(s*.29,.22,s*.54,-.055);
+    shape.quadraticCurveTo(s*.42,-.19,s*.065,-.145);shape.closePath();
+    const sheet=mesh(joint,new T.ShapeGeometry(shape),wing);
+    sheet.material.side=T.DoubleSide;sheet.rotation.x=Math.PI/2;
+    const tip=mesh(joint,oval,band,s*.387,.004,.013);
+    tip.scale.set(.088,.012,.024);tip.rotation.y=s*.37;
+    wings.push(joint);
+  }
+  p.visible=false;
+  return {p,wings};
+}
+function createTimeExperience(root){
+  const world=group(root,'Time of day effects');
+  const pivots=[],towerHits=[];
+  root.traverse(node=>{
+    if(node.name==='Bell pivot')pivots.push(node);
+    if(node.name==='Northwest tower'||node.name==='Southwest tower')towerHits.push(node);
+  });
+  const bronze=new T.MeshStandardMaterial({color:'#82704e',metalness:.63,roughness:.36});
+  const bellShape=[[.01,-.25],[.26,-.25],[.265,-.213],[.196,-.174],[.143,-.079],[.115,.071],[.075,.145],[.036,.163],[.01,.161]].map(([x,y])=>new T.Vector2(x,y));
+  for(const pivot of pivots){
+    mesh(pivot,new T.LatheGeometry(bellShape,24),bronze,0,-.14,0);
+    mesh(pivot,new T.SphereGeometry(.05,10,8),bronze,0,-.38,0);
+  }
+
+  const waveGeometry=new T.TorusGeometry(1,.018,6,56);
+  const waves=Array.from({length:6},()=>{
+    const w=mesh(world,waveGeometry,new T.MeshBasicMaterial({color:'#f4c96d',transparent:true,opacity:0,depthWrite:false}));
+    w.visible=false;w.rotation.x=-Math.PI/2;return w;
+  });
+  const birds=Array.from({length:6},()=>pigeon(world));
+  const night=group(world,'Moon and stars');
+  const moon=mesh(night,new T.SphereGeometry(.46,24,16),new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,depthWrite:false}),-5.0,7.6,-4.5);
+  const stars=Array.from({length:43},(_,i)=>{
+    const angle=i*2.39996, radius=5+(i%9)*.39;
+    return mesh(night,new T.SphereGeometry(.022+(i%5)*.008,6,5),
+      new T.MeshBasicMaterial({color:i%3===0?'#ffe9b7':'#dadfff',transparent:true,depthWrite:false}),
+      Math.sin(angle)*radius,5.2+(i*19%29)*.16,Math.cos(angle)*radius);
+  });
+  const cloudMap=mistMap();
+  const mist=Array.from({length:9},(_,i)=>{
+    const cloud=new T.Sprite(new T.SpriteMaterial({map:cloudMap,color:'#ffe5dc',depthWrite:false,transparent:true}));
+    world.add(cloud);
+    cloud.scale.set(6.7+(i%3)*1.0,1.11,1);
+    return cloud;
+  });
+  const windowMaterials=new Set();
+  root.traverse(node=>{
+    if(node.name!=='Recessed round-headed window')return;
+    for(const child of node.children){
+      if(child.material?.color.getHexString()===new T.Color('#333b3d').getHexString()){
+        windowMaterials.add(child.material);
+      }
+    }
+  });
+
+  let from=modes.noon,to=modes.noon,started=-2,ringStart=-100,flightStart=-100,ringTower=0,bellMode='noon';
+  function stateAt(now){
+    const t=clamp((now-started)/2);
+    const k=t*t*(3-2*t);
+    const state={};
+    for(const name of colors) state[name]=new T.Color(from[name]).lerp(new T.Color(to[name]),k);
+    for(const name of numeric) state[name]=blend(from[name],to[name],k);
+    state.position=from.position.map((n,i)=>blend(n,to.position[i],k));
+    return state;
+  }
+  return {
+    towerHits,
+    select(mode,now){from=stateAt(now);to=modes[mode];started=now;},
+    launch(now){flightStart=now;},
+    ring(now,tower,mode){ringStart=now;flightStart=now;ringTower=tower;bellMode=mode==='dusk'?'dusk':'noon';},
+    update(now){
+      const look=stateAt(now);
+      for(const material of windowMaterials){
+        material.emissive.set('#ff9f48');material.emissiveIntensity=look.night*1.35;
+      }
+      night.visible=look.night>.005;
+      moon.material.opacity=look.night;
+      for(const [i,star] of stars.entries())star.material.opacity=look.night*(.55+.4*Math.sin(now*(1.15+i%3*.44)+i));
+      for(const [i,cloud] of mist.entries()){
+        cloud.visible=look.mist>.005;
+        cloud.position.set(Math.sin(i*3.4+now*.13)*3.9,.45+(i%3)*.17,Math.cos(i*2.38+now*.09)*6);
+        cloud.material.opacity=look.mist;
+      }
+
+      const age=now-ringStart;
+      const strikes=bellMode==='dusk'?[0,1.58]:[0,1.29,2.58];
+      for(const [i,pivot] of pivots.entries()){
+        const delay=i===ringTower?0:.14;
+        pivot.rotation.z=strikes.reduce((amplitude,strike)=>{
+          const a=age-strike-delay;
+          return amplitude+(a>=0&&a<3.1?Math.sin(a*7.8)*Math.exp(-a*1.45)*.40:0);
+        },0);
+      }
+      for(const [i,wave] of waves.entries()){
+        const a=age-(strikes[Math.floor(i/2)]??99)-(i%2)*.34;
+        wave.visible=a>=0&&a<2.35;
+        if(!wave.visible)continue;
+        const f=a/2.35;
+        wave.position.set(pivots[ringTower]?.parent.position.x??0,5.25+f*.42,4.27);
+        wave.scale.setScalar(.54+f*3.25);
+        wave.material.opacity=.32*Math.sin(Math.PI*f)*(1-f*.68);
+      }
+      for(const [i,bird] of birds.entries()){
+        const age=now-flightStart-i*.15;
+        const {p,wings}=bird;
+        p.visible=age>=0&&age<9.2;
+        if(!p.visible)continue;
+        const angle=.13+i*.21+age*.85;
+        const radius=1.0+Math.min(age,2.3)*1.55+Math.max(0,age-5.5)**1.43*.79;
+        p.position.set(Math.sin(angle)*radius,6.7+(i%3)*.23+age*.35+Math.sin(age*3+i)*.15,4.1*Math.exp(-age*.51)+Math.cos(angle)*radius);
+        p.rotation.set(-.13,angle+Math.PI*.5,.20+Math.sin(age*1.8+i)*.12);
+        p.scale.setScalar((.89+i*.038)*clamp((9.2-age)/1.25));
+        const flap=Math.sin(age*TAU*(3.25+i*.12));
+        wings[0].rotation.z=-flap*.71;wings[1].rotation.z=flap*.71;
+      }
+      return look;
+    }
+  };
+}
+
+return {times,createTimeExperience};
+})();
+const Clock=(()=>{
+const T=Three;
+
+const performanceSeconds=18;
+const TAU=Math.PI*2;
+const palette={
+  oak:'#51362b', edge:'#74503a', grain:'#654431', burgundy:'#743730', dark:'#342823',
+  gold:'#bf9859', gilt:'#e2bd73', ivory:'#decc9e', black:'#222e2b', blue:'#36575c',
+  green:'#466762', red:'#963e36', silver:'#c6cbc8', skin:'#c79571'
+};
+const mats=Object.fromEntries(Object.entries(palette).map(([name,color])=>
+  [name,new T.MeshStandardMaterial({color,roughness:.8,metalness:name==='gilt'?.23:0})]));
+const cube=new T.BoxGeometry();
+const ball=new T.SphereGeometry(1,14,10);
+function group(parent,name,x=0,y=0,z=0){
+  const node=new T.Group();node.name=name;node.position.set(x,y,z);parent.add(node);return node;
+}
+function mesh(parent,geo,mat,x=0,y=0,z=0){
+  const node=new T.Mesh(geo,mats[mat]||mat);node.position.set(x,y,z);parent.add(node);return node;
+}
+function box(p,m,w,h,d,x=0,y=0,z=0){
+  const node=mesh(p,cube,m,x,y,z);node.scale.set(w,h,d);return node;
+}
+function oval(p,m,w,h,d,x,y,z){
+  const node=mesh(p,ball,m,x,y,z);node.scale.set(w,h,d);return node;
+}
+function disk(p,m,r,d,x=0,y=0,z=0){
+  const node=mesh(p,new T.CylinderGeometry(r,r,d,72),m,x,y,z);
+  node.rotation.x=Math.PI/2;return node;
+}
+function rim(p,m,r,t,x=0,y=0,z=0){
+  return mesh(p,new T.TorusGeometry(r,t,8,90),m,x,y,z);
+}
+function pillar(p,x,y,z,h){
+  const node=mesh(p,new T.CylinderGeometry(.047,.063,h,8), 'edge',x,y+h/2,z);
+  for(const yy of [y+.065,y+h-.05])box(p,'gold',.17,.085,.14,x,yy,z);
+  return node;
+}
+function textFace(parent,label,w,h,x,y,z,{color='#e5c581',background=null}={}){
+  const canvas=document.createElement('canvas');
+  canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  if(background){ctx.fillStyle=background;ctx.fillRect(0,0,512,128);}
+  ctx.fillStyle=color;ctx.font='bold 92px Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(label,256,69,498);
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+  return mesh(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}),x,y,z);
+}
+function legendRing(p,labels,r,z,foreground,fontSize){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext('2d');
+  ctx.translate(512,512);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=foreground;
+  ctx.font=`bold ${fontSize}px Georgia, "Apple Symbols", "Segoe UI Symbol", serif`;
+  labels.forEach((value,i)=>{
+    const a=TAU*i/labels.length;
+    ctx.save();ctx.translate(Math.sin(a)*440,-Math.cos(a)*440);ctx.rotate(a);ctx.fillText(value,0,0);ctx.restore();
+  });
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  return mesh(p,new T.PlaneGeometry(r*2*512/440,r*2*512/440),
+    new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),0,0,z);
+}
+function arcFace(p,r,a,b,m,z){
+  const s=new T.Shape();
+  s.moveTo(0,0);s.absarc(0,0,r,a,b,false);s.lineTo(0,0);
+  mesh(p,new T.ShapeGeometry(s,48),m,0,0,z);
+}
+function carvings(p,width,y,z,count){
+  for(let i=0;i<count;i++){
+    const x=(i-(count-1)/2)*width/count;
+    const bead=oval(p,i%2?'edge':'gold',.039,.056,.024,x,y,z);
+    bead.rotation.z=i%2?.62:-.62;
+  }
+}
+function lancet(p,x,y,z,w,h){
+  const a=group(p,'Carved Gothic arch',x,y,z);
+  const shape=new T.Shape(),r=w/2;
+  shape.moveTo(-r,0);shape.lineTo(-r,h*.64);shape.quadraticCurveTo(-r*.8,h*.85,0,h);
+  shape.quadraticCurveTo(r*.8,h*.85,r,h*.64);shape.lineTo(r,0);shape.closePath();
+  mesh(a,new T.ExtrudeGeometry(shape,{depth:.045,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1}), 'gold');
+  const inside=mesh(a,new T.ShapeGeometry(shape), 'dark',0,.015,.061);
+  inside.scale.set(.79,.88,1);
+  pillar(a,-r,0,.052,h*.67);pillar(a,r,0,.052,h*.67);
+  return a;
+}
+function person(parent,name,robe,{crown=false,halo=false,knight=false,attendant=false}={}){
+  const p=group(parent,name);
+  const body=group(p,'Carving torso');
+  mesh(body,new T.CylinderGeometry(.095,.154,.34,9),robe,0,.19,0);
+  for(let i=-2;i<=2;i++)oval(body,i%2?'gold':robe,.014,.134,.016,i*.044,.18,.10);
+  oval(body,'gold',.10,.018,.104,0,.285,0);
+  oval(body,knight?'silver':'skin',.081,.098,.077,0,.44,.02);
+  oval(body,'skin',.021,.028,.026,0,.429,.093);
+  for(const x of [-.031,.031])oval(body,'dark',.009,.008,.01,x,.455,.087);
+  if(halo)disk(body,'gilt',.125,.025,0,.46,-.067);
+  if(crown){
+    mesh(body,new T.CylinderGeometry(.091,.077,.068,10),'gilt',0,.533,.013);
+    for(let i=0;i<6;i++)mesh(body,new T.ConeGeometry(.025,.056,4),'gilt',Math.sin(i*TAU/6)*.071,.58,Math.cos(i*TAU/6)*.071);
+  }else if(knight){
+    oval(body,'silver',.085,.073,.085,0,.486,.013);
+    box(body,'dark',.103,.015,.027,0,.468,.084);
+  }else{
+    oval(body,'edge',.085,.044,.085,0,.512,.008);
+  }
+  for(const x of [-.085,.085])box(p,'dark',.075,.042,.12,x,.018,.024);
+  const arm=group(body,'Arm hinge',.1,.307,.022);
+  oval(arm,robe,.048,.095,.044,.03,-.05,.015);
+  oval(arm,'skin',.032,.034,.033,.047,-.117,.027);
+  if(knight){
+    box(arm,'silver',.035,.33,.024,.049,.043,.05);
+    box(arm,'gold',.113,.025,.044,.049,-.086,.05);
+    oval(body,'burgundy',.075,.10,.03,-.111,.271,.068);
+  }else{
+    const gift=mesh(body,new T.CylinderGeometry(.032,.042,.069,8),attendant?'edge':'gilt',.105,.18,.111);
+    gift.rotation.x=.16;
+    oval(body,robe,.046,.09,.049,-.104,.249,.042);
+  }
+  return {p,body,arm};
+}
+function astronomical(parent){
+  const p=group(parent,'Astronomical dial',0,4.94,.45);
+  disk(p,'oak',1.33,.16);
+  disk(p,'black',1.233,.055,0,0,.13);
+  arcFace(p,1.224,0,Math.PI,'blue',.161);
+  arcFace(p,1.224,Math.PI,Math.PI*1.155,'red',.162);
+  arcFace(p,1.224,Math.PI*1.845,TAU,'red',.162);
+  for(const r of [.22,.34,.47,.59,.71,.83,.94])rim(p,'ivory',r,.006,0,0,.172);
+  for(const [r,m] of [[.98,'gold'],[1.21,'gold'],[1.28,'gilt'],[1.33,'edge']])rim(p,m,r,.025,0,0,.172);
+  const roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  legendRing(p,[...roman,...roman],1.107,.197,'#ead6a0',33);
+  for(let i=0;i<96;i++){
+    if(i%4===0)continue;
+    const a=i/96*TAU;
+    const tick=box(p,'gold',.012,.024,.012,Math.sin(a)*1.178,Math.cos(a)*1.178,.188);
+    tick.rotation.z=-a;
+  }
+  const zodiac=group(p,'Rotating zodiac ring',0,0,.219);
+  rim(zodiac,'gold',.773,.019);
+  legendRing(zodiac,['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],.743,.015,'#f2ce82',53);
+  const sun=group(p,'Sun hand',0,0,.275);
+  box(sun,'gilt',.035,.90,.031,0,.43,0);
+  disk(sun,'gilt',.084,.033,0,.88,.03);
+  for(let i=0;i<12;i++){
+    const a=i/12*TAU;
+    const ray=mesh(sun,new T.ConeGeometry(.023,.078,4),'gilt',Math.sin(a)*.11,.88+Math.cos(a)*.11,.028);
+    ray.rotation.z=-a;
+  }
+  const moon=group(p,'Moon hand',0,0,.298);
+  box(moon,'silver',.026,.65,.025,0,.315,0);
+  const phase=group(moon,'Two-sided moon phase',0,.652,.025);
+  const halfA=new T.SphereGeometry(.067,18,12,0,Math.PI);
+  const halfB=new T.SphereGeometry(.067,18,12,Math.PI,Math.PI);
+  mesh(phase,halfA,'silver');mesh(phase,halfB,'dark');
+  disk(p,'gold',.081,.055,0,0,.329);
+  return {sun,moon,phase,zodiac};
+}
+function calendar(parent){
+  const p=group(parent,'Lower calendar dial',0,1.61,.445);
+  disk(p,'burgundy',1.33,.14);
+  disk(p,'ivory',1.17,.045,0,0,.11);
+  for(const r of [.27,.39,.52,.67,.81,.94,1.08,1.17,1.25,1.32])rim(p,r>.99?'gold':'edge',r,r>1.17?.023:.008,0,0,.141);
+  legendRing(p,['JAN','FEB','MAR','APR','MAJ','JUN','JUL','AUG','SEP','OKT','NOV','DEC'],1.115,.153,'#594031',44);
+  legendRing(p,Array.from({length:36},(_,i)=>String(i%31+1)),1.015,.155,'#83513a',29);
+  legendRing(p,Array.from({length:42},(_,i)=>'ABCDEFG'[i%7]),.874,.155,'#594031',29);
+  legendRing(p,Array.from({length:30},(_,i)=>i%3===0?'✦':'·'),.74,.155,'#80543f',37);
+  legendRing(p,['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'],.6,.155,'#594031',45);
+  const centre=disk(p,'green',.258,.032,0,0,.15);
+  centre.name='Calendar central rosette';
+  for(let i=0;i<8;i++){
+    const a=i/8*TAU;
+    const leaf=oval(p,'gilt',.039,.086,.02,Math.sin(a)*.113,Math.cos(a)*.113,.184);
+    leaf.rotation.z=-a;
+  }
+  oval(p,'red',.053,.053,.025,0,0,.199);
+}
+function cabinet(parent){
+  for(const [y,h,w] of [[.16,.22,3.98],[.34,.12,3.78],[2.98,.12,3.76],[3.75,.14,3.76],[6.26,.15,3.79],[6.44,.14,3.68]]){
+    box(parent,'edge',w,h,.99,0,y,0);
+    box(parent,'gold',w+.025,.027,.035,0,y+h*.32,.513);
+  }
+  box(parent,'oak',3.57,5.97,.80,0,3.36,0);
+  for(const [y,h] of [[1.63,2.52],[3.34,.60],[5.00,2.48]]){
+    box(parent,'burgundy',3.44,h,.067,0,y,.425);
+    box(parent,'grain',3.34,h,.045,0,y,-.429);
+  }
+  for(const sign of [-1,1]){
+    box(parent,'edge',.17,5.83,.21,sign*1.74,3.39,.42);
+    box(parent,'gold',.045,5.81,.035,sign*1.67,3.39,.55);
+    for(const z of [-.25,.25])box(parent,'grain',.028,5.72,.094,sign*1.800,3.37,z);
+    for(const y of [.52,3.07,3.79,6.14])box(parent,'gilt',.21,.074,.11,sign*1.73,y,.48);
+    for(const z of [-.09,.12])box(parent,'edge',.04,5.7,.09,sign*1.797,3.42,z);
+  }
+  for(const y of [.46,2.92,3.67,6.19,6.50])carvings(parent,3.45,y,.54,36);
+  for(const x of [-1.40,1.40]) for(const y of [.57,2.59,3.91,5.92]){
+    const cameo=oval(parent,'green',.21,.16,.048,x,y,.483);cameo.rotation.z=x*.12;
+    for(let i=0;i<5;i++){
+      const leaf=oval(parent,i%2?'gold':'edge',.035,.077,.026,x+(i-2)*.048,y,.545);
+      leaf.rotation.z=(i-2)*.32;
+    }
+  }
+  textFace(parent,'HOROLOGIVM · MIRABILE · LVNDENSE',2.24,.104,0,.474,.569);
+}
+function createClock(){
+  const root=new T.Group();root.name='Horologium Mirabile Lundense';
+  cabinet(root);
+  const {sun,moon,phase,zodiac}=astronomical(root);
+  calendar(root);
+  const stage=group(root,'Epiphany procession stage',0,3.035,.48);
+  box(stage,'burgundy',3.29,.073,.59,0,.021,.17);
+  box(stage,'gold',3.29,.032,.052,0,.057,.48);
+  const gates=[-1.3,1.3].map(x=>{
+    const gate=lancet(stage,x,.065,0,.525,.552);
+    const leaf=group(gate,'Processional door hinge',-.199,0,.081);
+    box(leaf,'green',.397,.417,.027,.198,.208,0);
+    for(const q of [.073,.20,.323])box(leaf,'edge',.025,.412,.018,q,.205,.021);
+    oval(leaf,'gold',.027,.023,.02,.332,.195,.024);
+    return leaf;
+  });
+  lancet(stage,0,.047,-.022,.70,.608);
+  const mary=person(stage,'Madonna', 'blue',{crown:true,halo:true});
+  mary.p.position.set(0,.086,.107);mary.p.scale.setScalar(.87);
+  box(stage,'gold',.33,.095,.19,0,.078,.099);
+  const child=person(mary.body,'Christ Child','ivory',{halo:true});
+  child.p.position.set(-.095,.135,.13);child.p.scale.setScalar(.40);child.p.rotation.z=.18;
+  for(const x of [-.744,.744]){
+    lancet(stage,x,.074,0,.37,.48);
+    const figure=person(stage,x<0?'Saint Lawrence':'Carved attendant','red',{halo:true});
+    figure.p.position.set(x,.104,.125);figure.p.scale.setScalar(.63);
+  }
+  const figures=['burgundy','green','blue','red','green','ivory'].map((color,i)=>
+    person(stage,i%2===0?'King '+(1+i/2):'Royal attendant '+((i+1)/2),color,{crown:i%2===0,attendant:i%2!==0}));
+  const herald=person(stage,'Processional herald','gold',{attendant:true});
+  figures.unshift(herald);
+  for(const {p} of figures){p.visible=false;p.scale.setScalar(.63);}
+
+  const guardian=person(root,'Calendar pointer figure','red');
+  guardian.p.position.set(-1.37,1.74,.64);guardian.p.scale.setScalar(.71);
+  guardian.arm.rotation.z=.95;
+  box(guardian.arm,'gilt',.025,.37,.026,.148,-.105,.057).rotation.z=1.02;
+  const knights=[-1,1].map(side=>{
+    const p=person(root,side<0?'Left striking knight':'Right striking knight','silver',{knight:true});
+    p.p.position.set(side*.54,6.49,.22);
+    p.p.scale.setScalar(1.02);
+    p.p.rotation.y=-side*.37;
+    p.arm.position.x=-side*.103;
+    return p;
+  });
+  for(const x of [-1.36,-.37,.37,1.36]){
+    box(root,'edge',.20,.12,.23,x,6.55,.18);
+    mesh(root,new T.ConeGeometry(.106,.29,5),'gold',x,6.739,.19);
+  }
+  function update(seconds){
+    const t=T.MathUtils.clamp(seconds,0,performanceSeconds);
+    const advance=t/performanceSeconds;
+    sun.rotation.z=-.66-advance*3.35;
+    moon.rotation.z=1.03-advance*4.43;
+    phase.rotation.y=.72+advance*TAU;
+    zodiac.rotation.z=.17-advance*1.7;
+    const strike=[.52,1.19,1.86].reduce((value,beat)=>value+
+      Math.max(0,1-Math.abs(t-beat)/.24)**1.25,0);
+    for(const [i,{p,arm,body}] of knights.entries()){
+      const side=i===0?-1:1;
+      arm.rotation.z=side*(.8+strike*.91);
+      body.rotation.y=side*strike*.21;
+      p.position.x=side*(.54-strike*.102);
+    }
+    const opening=T.MathUtils.clamp(Math.min((t-2.1)*2.1,(16.6-t)*1.5),0,1);
+    for(const [i,gate] of gates.entries())gate.rotation.y=-(i===0?1:-1)*opening*1.24;
+    for(const [i,{p,body}] of figures.entries()){
+      const progress=(t-2.65-i*1.48)/4.2;
+      p.visible=progress>0&&progress<1;
+      p.position.set(T.MathUtils.lerp(-1.31,1.31,progress),.071+.018*Math.sin(progress*36),.42);
+      p.rotation.y=.62+Math.sin(progress*17)*.085;
+      body.rotation.x=i%2===1?Math.max(0,1-Math.abs(progress-.51)*5)*.51:0;
+    }
+  }
+  update(0);
+  return {root,update};
+}
+
+return {performanceSeconds,createClock};
+})();
+const Entrance=(()=>{
+const T=Three;
+
+function doorHalf(sign,r,spring){
+  const half=new T.Shape();
+  half.moveTo(0,0);half.lineTo(r,0);half.lineTo(r,spring);
+  half.absarc(0,spring,r,0,Math.PI/2,false);half.closePath();
+  const geometry=new T.ExtrudeGeometry(half,{depth:.014,bevelEnabled:false,curveSegments:18});
+  if(sign<0)geometry.rotateY(Math.PI).translate(0,0,.014);
+  return geometry;
+}
+
+function createEntrance(cathedral){
+  const westwork=cathedral.getObjectByName('Westwork and main portal');
+  const doorway=westwork.getObjectByName('Recessed doorway');
+  const original=doorway.children.find(node=>node.geometry?.type==='ExtrudeGeometry'&&node.position.z===-.074);
+  const hardware=doorway.children.filter(node=>node.geometry?.type==='BoxGeometry'&&node.position.z<0);
+  const r=original.geometry.parameters.shapes.curves[0].v2.x;
+  const spring=original.geometry.parameters.shapes.curves[2].aY;
+  const hinges=[-1,1].map(side=>{
+    const hinge=new T.Group();
+    hinge.name=side<0?'Left portal leaf':'Right portal leaf';
+    hinge.position.set(side*r,0,original.position.z);
+    const panel=new T.Mesh(doorHalf(side,r,spring),original.material);
+    panel.position.x=-side*r;
+    panel.castShadow=true;panel.receiveShadow=true;hinge.add(panel);
+    for(const detail of hardware){
+      if(detail.position.x===0&&side<0)continue;
+      if(detail.position.x!==0&&Math.sign(detail.position.x)!==side)continue;
+      const copy=detail.clone();
+      copy.position.sub(hinge.position);
+      hinge.add(copy);
+    }
+    hinge.visible=false;
+    doorway.add(hinge);
+    return hinge;
+  });
+  const portal=new T.Mesh(original.geometry,new T.MeshBasicMaterial({
+    color:'#ffc06a',transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+  }));
+  portal.name='Light beyond the west entrance';
+  portal.position.z=-.055;portal.visible=false;doorway.add(portal);
+  const glow=new T.PointLight('#ffbb55',0,2.4,1.8);
+  glow.position.set(0,.64,.38);doorway.add(glow);
+  const hitObjects=[original,...hardware];
+  function update(awakened,progress,time){
+    const opened=progress>0;
+    original.visible=!opened;
+    for(const node of hardware)node.visible=!opened;
+    for(const [i,hinge] of hinges.entries()){
+      hinge.visible=opened;
+      hinge.rotation.y=(i===0?-1:1)*progress*1.25;
+    }
+    glow.intensity=awakened?.46+Math.sin(time*2.7)*.10+progress*3.1:0;
+    portal.visible=opened;
+    portal.material.opacity=progress*.97;
+  }
+  return {update,hitObjects,doorway};
+}
+
+return {createEntrance};
 })();
 const Preview=(()=>{
-const {createSoundscape}=Soundscape;
-const {studio}=Studio;
-const {miniature}=Miniature;
-const {seasons,lundSeason}=Seasons;
+const T=Three;
+const {OrbitControls}=Orbit;
+const {createCathedral}=Cathedral;
+const {createTimeExperience,times}=Time;
+const {createAudio}=Audio;
+const {createClock,performanceSeconds}=Clock;
+const {createEntrance}=Entrance;
 
-const byId=id=>document.getElementById(id);
-const view=byId('view'), wake=byId('wake'), status=byId('status');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let stageView;
-try{stageView=studio(view);}catch(error){
-  status.textContent='WebGL is unavailable. Open the preview in a WebGL-enabled browser.';
-  document.querySelectorAll('button').forEach(button=>{button.disabled=true;});
-  throw error;
-}
-const {scene,controls,dom}=stageView;
-const sound=createSoundscape(), soundToggle=byId('preview-sound');
-let currentStage;
-function syncSoundToggle(){
-  soundToggle.setAttribute('aria-pressed',String(sound.enabled));
-  soundToggle.title=sound.enabled?'Sound on':'Sound off';
-}
-syncSoundToggle();
-soundToggle.addEventListener('click',()=>{sound.toggle();syncSoundToggle();});
-// Capture the gesture before the clicked control requests a sound.
-function unlockPreview(event){
-  if(event.target!==soundToggle&&!soundToggle.contains(event.target)&&sound.enabled)sound.unlock();
-}
-document.addEventListener('click',unlockPreview,true);
-dom.addEventListener('pointerdown',event=>{if(event.pointerType==='mouse')unlockPreview(event);},true);
-dom.addEventListener('pointerup',event=>{if(event.pointerType!=='mouse')unlockPreview(event);},true);
-const exhibit=miniature(stage=>{
-  status.textContent={discovery:'A little spark…',emergence:'The library is emerging…',sleeping:'Wake me up.',awake:'The library is awake.'}[stage];
-  wake.disabled=stage!=='sleeping';
-  currentStage=stage;
-  sound.update(true,stage==='awake');
-  if(stage==='emergence')sound.cue('emerge');
-  if(stage==='awake')sound.cue('wake');
-});
-scene.add(exhibit.root);
-const seasonButtons=[...document.querySelectorAll('[data-season]')];
-let dusk=false,season;
-function select(name,initial=false){
-  season=name;
-  sound.select(name);
-  exhibit.select(name,initial||reduced.matches);
-  stageView.light(seasons[name],dusk);
-  seasonButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.season===name)));
-}
-seasonButtons.forEach(button=>button.addEventListener('click',()=>select(button.dataset.season)));
-select(lundSeason(),true);
-const replay=()=>{
-  sound.update(false,false);
-  exhibit.sequence.replay(reduced.matches);
-};
-replay();
-wake.addEventListener('click',exhibit.sequence.wake);
-byId('replay').addEventListener('click',replay);
-byId('reset').addEventListener('click',stageView.reset);
-const shell=view.parentElement;
-byId('dusk').addEventListener('click',event=>{
-  dusk=!dusk;event.currentTarget.setAttribute('aria-pressed',String(dusk));
-  shell.classList.toggle('dusk',dusk);stageView.light(seasons[season],dusk);
-});
-byId('transparent').addEventListener('click',event=>{
-  event.currentTarget.setAttribute('aria-pressed',String(shell.classList.toggle('checker')));
-});
-const pointers=new Set();
-let tap;
-dom.addEventListener('pointerdown',event=>{
-  pointers.add(event.pointerId);
-  tap=pointers.size===1&&event.button===0?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;
-});
-dom.addEventListener('pointermove',event=>{
-  if(tap&&Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>7)tap=null;
-});
-dom.addEventListener('pointerup',event=>{
-  pointers.delete(event.pointerId);
-  if(tap?.id===event.pointerId&&exhibit.sequence.stage==='sleeping'&&stageView.hit(event,[exhibit.foundation]))exhibit.sequence.wake();
-  tap=null;
-});
-dom.addEventListener('pointercancel',event=>{pointers.delete(event.pointerId);tap=null;});
-controls.enableDamping=!reduced.matches;
-reduced.addEventListener('change',()=>{
-  controls.enableDamping=!reduced.matches;
-  if(reduced.matches){
-    select(season,true);
-    if(['discovery','emergence'].includes(exhibit.sequence.stage))replay();
+function start(host,arMode){
+  const scene=new T.Scene();
+  const camera=new T.PerspectiveCamera(35,1,.1,100);
+  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.04;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  renderer.setClearColor(0,0);
+  host.append(renderer.domElement);
+  const canvas=renderer.domElement;
+  canvas.setAttribute('aria-label','Lund Cathedral miniature. Tap a tower to ring the bells. Arrow keys rotate. Plus and minus zoom.');
+  canvas.tabIndex=0;
+  const controls=new OrbitControls(camera,canvas);
+  controls.enablePan=false;
+  controls.enableDamping=true;
+  controls.touches.TWO=T.TOUCH.DOLLY_ROTATE;
+  controls.minPolarAngle=.22;
+  controls.maxPolarAngle=Math.PI*.493;
+  controls.minDistance=5.8;
+  controls.maxDistance=62;
+
+  const hemi=new T.HemisphereLight('#fff8eb','#9c8b7b',1.72);
+  scene.add(hemi);
+  const key=new T.DirectionalLight('#fff2dc',2.45);
+  key.position.set(-6,13,7);
+  key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);
+  Object.assign(key.shadow.camera,{left:-10,right:10,top:11,bottom:-11,near:.5,far:34});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.bias=-.0002;
+  key.shadow.normalBias=.023;
+  scene.add(key);
+  const fill=new T.DirectionalLight('#f0edff',.82);
+  fill.position.set(6,7,-8);
+  scene.add(fill);
+  const cathedral=createCathedral();
+  scene.add(cathedral);
+  const experience=createTimeExperience(cathedral);
+  const entrance=createEntrance(cathedral);
+  const clockScene=new T.Scene();
+  const clockKey=new T.DirectionalLight('#fff0d4',2.45);
+  clockKey.position.set(-4,8,7);
+  const clockRim=new T.DirectionalLight('#f0b37f',1.45);
+  clockRim.position.set(5,6,-5);
+  clockScene.add(clockKey,clockRim,new T.HemisphereLight('#fff1dd','#7d604e',1.65));
+  let timepiece;
+  let discoveredAt=Infinity, viewingClock=false, transition=null, performanceStart=null;
+  let savedView;
+  const discovery=document.querySelector('#discovery');
+  const cathedralControls=document.querySelector('#cathedral-controls');
+  const clockControls=document.querySelector('#clock-controls');
+  const discoverButton=document.querySelector('#discover');
+  const performanceButton=document.querySelector('#perform');
+  const replayButton=document.querySelector('#replay');
+  const fade=document.querySelector('#portal-fade');
+  const heading=document.querySelector('main h1');
+  const subtitle=document.querySelector('.place');
+  const cathedralLabel=canvas.getAttribute('aria-label');
+  const transitionDuration=1.65;
+  const audio=createAudio();
+  const ringButton=document.querySelector('#ring');
+  const playButton=document.querySelector('#play');
+  const soundButton=document.querySelector('#sound');
+  const timeButtons=[...document.querySelectorAll('[data-time]')];
+  let mode='noon', dayStart=null, dayIndex=-1, ringUntil=-1, ambientAt=3, audioReady=false;
+  let elapsed=performance.now()/1000,lastFrame=performance.now(),wasAvailable=false;
+  const clock=()=>elapsed;
+  let flightAt=clock()+3.8, scheduledBell=null;
+  function enableAudio(){
+    audioReady=true;
+    audio.activate();
   }
-});
-let last,frame;
-function animate(now){
-  const dt=last===undefined?0:Math.min(.05,(now-last)/1000);
-  last=now;exhibit.update(dt,reduced.matches);stageView.render();frame=requestAnimationFrame(animate);
+  function ring(tower=0,visitor=false){
+    if(arMode&&!arMode.available())return;
+    const now=clock();
+    if(now<ringUntil){
+      if(visitor&&discoveredAt===Infinity)discoveredAt=ringUntil;
+      return;
+    }
+    ringUntil=now+(mode==='dusk'?7.18:8.18);
+    flightAt=now+14;
+    ringButton.setAttribute('aria-busy','true');
+    experience.ring(now,tower,mode);
+    if(visitor&&discoveredAt===Infinity)discoveredAt=ringUntil;
+    scheduledBell=null;
+    audio.bell(mode);
+  }
+  function changeTime(next,now){
+    mode=next;
+    experience.select(mode,now);
+    audio.stopAmbient();
+    ambientAt=now+1.25;
+    for(const button of timeButtons)button.setAttribute('aria-pressed',String(button.dataset.time===mode));
+    scheduledBell=(mode==='noon'||mode==='dusk')?mode:null;
+    if(scheduledBell&&now>=ringUntil){scheduledBell=null;ring();}
+  }
+  function stopDay(){
+    dayStart=null;
+    playButton.textContent='Play a Day';
+    playButton.setAttribute('aria-pressed','false');
+  }
+  function soundUI(){
+    soundButton.textContent=audio.muted?'Sound off':'Sound on';
+    soundButton.setAttribute('aria-label',soundButton.textContent);
+    soundButton.setAttribute('aria-pressed',String(!audio.muted));
+  }
+  soundUI();
+  soundButton.addEventListener('click',()=>{enableAudio();audio.toggle();soundUI();});
+  ringButton.addEventListener('click',()=>{enableAudio();ring(0,true);});
+  for(const button of timeButtons)button.addEventListener('click',()=>{
+    enableAudio();stopDay();changeTime(button.dataset.time,clock());
+  });
+  playButton.addEventListener('click',()=>{
+    enableAudio();
+    if(dayStart!==null){stopDay();return;}
+    dayStart=clock();dayIndex=-1;
+    playButton.textContent='Stop Day';
+    playButton.setAttribute('aria-pressed','true');
+  });
+  function revealClock(){
+    if(clock()<discoveredAt||viewingClock||transition||(arMode&&!arMode.available()))return;
+    hintsSeen.add('door');
+    enableAudio();
+    stopDay();
+    scheduledBell=null;
+    audio.stopAmbient();
+    savedView={position:camera.position.clone(),target:controls.target.clone(),maxDistance:controls.maxDistance};
+    cathedralControls.inert=true;
+    controls.enabled=false;
+    transition={start:clock(),toClock:true,switched:false};
+  }
+  function returnToCathedral(){
+    if(!viewingClock||transition||(arMode&&!arMode.available()))return;
+    audio.stopClock();
+    performanceStart=null;
+    performanceButton.disabled=false;
+    clockControls.inert=true;
+    controls.enabled=false;
+    transition={start:clock(),toClock:false,switched:false};
+  }
+  function perform(){
+    if(!viewingClock||transition||(arMode&&!arMode.available()))return;
+    enableAudio();
+    hintsSeen.add('clock');
+    performanceStart=clock();
+    timepiece.update(0);
+    audio.clock();
+    performanceButton.disabled=true;
+    replayButton.hidden=false;
+  }
+  discoverButton.addEventListener('click',revealClock);
+  document.querySelector('#back').addEventListener('click',returnToCathedral);
+  performanceButton.addEventListener('click',perform);
+  replayButton.addEventListener('click',perform);
+  const raycaster=new T.Raycaster(),pointer=new T.Vector2();
+  function connectPicking(surface,pickCamera){
+    const pointerStart=new Map();
+    surface.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      if(pointerStart.size)for(const sample of pointerStart.values())sample.tap=false;
+      pointerStart.set(event.pointerId,{x:event.clientX,y:event.clientY,tap:!pointerStart.size});
+    });
+    surface.addEventListener('pointermove',event=>{
+      const start=pointerStart.get(event.pointerId);
+      if(start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>7)start.tap=false;
+    });
+    surface.addEventListener('pointercancel',event=>pointerStart.delete(event.pointerId));
+    surface.addEventListener('pointerup',event=>{
+      const start=pointerStart.get(event.pointerId);
+      pointerStart.delete(event.pointerId);
+      if((arMode&&!arMode.available())||viewingClock||transition||!start?.tap||Math.hypot(event.clientX-start.x,event.clientY-start.y)>7)return;
+      const rect=surface.getBoundingClientRect();
+      pointer.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+      raycaster.setFromCamera(pointer,pickCamera);
+      const hits=raycaster.intersectObject(cathedral.getObjectByName('Cathedral architecture'),true);
+      const hit=hits.find(({object})=>{
+        for(let node=object;node;node=node.parent)if(!node.visible)return false;
+        return true;
+      });
+      if(clock()>=discoveredAt&&(entrance.hitObjects.includes(hit?.object)||hit?.object.parent===entrance.doorway)){revealClock();return;}
+      let node=hit?.object;
+      while(node&&!experience.towerHits.includes(node))node=node.parent;
+      if(node){enableAudio();ring(experience.towerHits.indexOf(node),true);}
+    });
+  }
+  connectPicking(canvas,camera);
+  document.addEventListener('visibilitychange',()=>{
+    lastFrame=performance.now();
+    if(document.hidden){sources.suspend();if(!arMode)stopDay();}
+  });
+
+  const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.16}));
+  floor.rotation.x=-Math.PI/2;
+  floor.receiveShadow=true;
+  scene.add(floor);
+  renderer.shadowMap.needsUpdate=true;
+
+  const hint=document.querySelector('#context-hint');
+  const hintsSeen=new Set();
+  const copy={
+    bells:['Let the bells ring!','Tap the towers to hear the cathedral come alive.','#ring'],
+    ringing:['The bells are ringing…','Listen as the sound fades.',null],
+    door:['A secret lies behind these doors.','Tap the entrance to discover a hidden wonder.','#discover'],
+    clock:['Time is waiting for you.','Tap to watch the clock come to life.','#perform'],
+    explore:["There's more to explore!",'No postcard needed.\nRotate, zoom and explore.','#explore']
+  };
+  const recommendation=document.querySelector('#recommended-action');
+  const recommendedButton=document.querySelector('#recommended-button');
+  let activeHint,promoted,home;
+  function restoreButton(){
+    if(!promoted)return;
+    const focused=document.activeElement===promoted;
+    home.replaceWith(promoted);
+    promoted.classList.remove('has-hint');
+    promoted.removeAttribute('aria-describedby');
+    if(focused&&!promoted.closest('[hidden],[inert]'))promoted.focus({preventScroll:true});
+    promoted=null;
+  }
+  hint?.querySelector('button').addEventListener('click',()=>{if(activeHint)hintsSeen.add(activeHint);});
+  function updateHint(now,available){
+    if(!hint)return;
+    const exploreHint=arMode?.isAR()&&now>=discoveredAt+3&&!hintsSeen.has('explore')?'explore':null;
+    let candidate=null;
+    if(available&&(!transition||transition.switched)){
+      if(viewingClock)candidate=hintsSeen.has('clock')?exploreHint:'clock';
+      else if(discoveredAt===Infinity)candidate=hintsSeen.has('bells')?null:'bells';
+      else if(now<discoveredAt)candidate=hintsSeen.has('ringing')?null:'ringing';
+      else if(!hintsSeen.has('door'))candidate='door';
+      else candidate=exploreHint;
+    }
+    if(candidate===activeHint)return;
+    restoreButton();
+    activeHint=candidate;
+    hint.hidden=recommendation.hidden=!candidate;
+    if(!candidate)return;
+    const [title,detail,selector]=copy[candidate];
+    hint.querySelector('strong').textContent=title;
+    hint.querySelector('p').textContent=detail;
+    hint.dataset.for=candidate;
+    recommendation.classList.toggle('has-action',Boolean(selector));
+    if(!selector)return;
+    promoted=document.querySelector(selector);
+    if(!promoted)return;
+    const focused=document.activeElement===promoted;
+    home=document.createComment('Original control position');
+    promoted.before(home);
+    recommendedButton.append(promoted);
+    promoted.classList.add('has-hint');
+    promoted.setAttribute('aria-describedby','context-hint');
+    if(focused)promoted.focus({preventScroll:true});
+  }
+  const sources={cathedral,scene,clockScene,lights:[hemi,key,fill],clockLights:clockScene.children.slice(),canvas,connectPicking,
+    enableAudio,reset:()=>reset(),useExplore:()=>{hintsSeen.add('explore');},suspend:()=>{
+      audio.stopAmbient();audio.stopBell();audio.stopClock();wasAvailable=false;
+    }};
+  arMode?.bind(sources);
+  let lastKey=new T.Vector3(),lastShadow=-1;
+  renderer.setAnimationLoop(()=>{
+    if(document.hidden)return;
+    const frame=performance.now();
+    arMode?.tick(frame);
+    const available=!arMode||arMode.available();
+    if(available)elapsed+=Math.min(.1,(frame-lastFrame)/1000);
+    lastFrame=frame;
+    const now=clock();
+    if(!available){
+      if(wasAvailable)sources.suspend();
+      updateHint(now,false);
+      arMode?.render(null,viewingClock);
+      return;
+    }
+    if(!wasAvailable&&performanceStart!==null)audio.clock(now-performanceStart);
+    wasAvailable=true;
+    if(transition){
+      const p=T.MathUtils.clamp((now-transition.start)/transitionDuration,0,1);
+      const midpoint=.63;
+      if(transition.toClock&&!transition.switched&&!arMode?.isAR()){
+        const travel=T.MathUtils.smoothstep(p,0,midpoint);
+        controls.target.copy(savedView.target).lerp(new T.Vector3(0,1.35,5.02),travel*.63);
+        camera.position.copy(savedView.position).lerp(new T.Vector3(1.05,2.0,10.2),travel*.67);
+      }
+      fade.style.opacity=String(p<midpoint?T.MathUtils.smoothstep(p,.25,midpoint):1-T.MathUtils.smoothstep(p,midpoint,1));
+      if(p>=midpoint&&!transition.switched){
+        transition.switched=true;
+        viewingClock=transition.toClock;
+        cathedralControls.hidden=viewingClock;
+        clockControls.hidden=!viewingClock;
+        heading.textContent=viewingClock?'The Astronomical Clock':'The Cathedral';
+        subtitle.textContent=viewingClock?'Horologium Mirabile Lundense':'Lunds domkyrka · The Bells of Time';
+        canvas.setAttribute('aria-label',viewingClock?
+          '3D astronomical clock. Drag or use arrow keys to rotate. Plus and minus zoom.':cathedralLabel);
+        if(viewingClock){
+          if(!timepiece){timepiece=createClock();clockScene.add(timepiece.root);}
+          audio.stopBell();
+          ringUntil=-1;
+          ringButton.removeAttribute('aria-busy');
+          timepiece.update(0);
+          replayButton.hidden=true;
+          clockControls.inert=false;
+          reset();
+        }else{
+          controls.minDistance=5.8;
+          controls.maxDistance=savedView.maxDistance;
+          controls.target.copy(savedView.target);
+          camera.position.copy(savedView.position);
+          controls.update();
+          renderer.shadowMap.needsUpdate=true;
+          ambientAt=now+2.5;
+          flightAt=now+3.8;
+        }
+      }
+      if(p===1){
+        transition=null;
+        controls.enabled=true;
+        cathedralControls.inert=false;
+        clockControls.inert=false;
+        (viewingClock?performanceButton:discoverButton).focus({preventScroll:true});
+      }
+    }
+    const doorProgress=transition?.toClock&&!transition.switched?
+      T.MathUtils.smoothstep((now-transition.start)/transitionDuration,0,.54):0;
+    const unlocked=now>=discoveredAt;
+    entrance.update(unlocked,doorProgress,now);
+    discovery.hidden=!unlocked;
+    ringButton.classList.toggle("after-discovery",unlocked);
+    updateHint(now,!arMode?.guiding());
+    if(viewingClock){
+      if(performanceStart!==null){
+        const elapsed=now-performanceStart;
+        timepiece.update(elapsed);
+        if(elapsed>=performanceSeconds){performanceStart=null;performanceButton.disabled=false;}
+      }
+      host.style.setProperty('--sky','#efe1c6');
+      host.style.setProperty('--horizon','#bca17e');
+      controls.update();
+      if(!arMode?.render(timepiece.root,true))renderer.render(clockScene,camera);
+      return;
+    }
+    if(!transition&&dayStart!==null){
+      const elapsed=now-dayStart;
+      const index=Math.min(3,Math.floor(elapsed/7.5));
+      if(index!==dayIndex){dayIndex=index;changeTime(times[index],now);}
+      if(elapsed>=30)stopDay();
+    }
+    if(scheduledBell===mode&&now>=ringUntil)ring();
+    if(now>=ringUntil && ringButton.hasAttribute('aria-busy'))ringButton.removeAttribute('aria-busy');
+    if(!transition&&mode==='noon'&&now>=flightAt){experience.launch(now);flightAt=now+17;}
+    if(!transition&&audioReady&&now>=ambientAt){
+      audio.ambient(mode);
+      ambientAt=now+5+Math.random()*7;
+    }
+    const look=experience.update(now);
+    host.style.setProperty('--sky','#'+look.sky.getHexString());
+    host.style.setProperty('--horizon','#'+look.horizon.getHexString());
+    key.color.copy(look.key);hemi.color.copy(look.hemi);fill.color.copy(look.fill);
+    key.intensity=look.power;hemi.intensity=look.ambient;
+    key.position.fromArray(look.position);
+    if(now-lastShadow>.07&&lastKey.distanceToSquared(key.position)>.00001){
+      renderer.shadowMap.needsUpdate=true;
+      lastKey.copy(key.position);lastShadow=now;
+    }
+    controls.update();
+    if(!arMode?.render(cathedral,false))renderer.render(scene,camera);
+  });
+
+  const homeDirection=new T.Vector3(Math.sin(Math.PI/6),.37,Math.cos(Math.PI/6)).normalize();
+  const offset=new T.Vector3();
+  function reset(){
+    controls.enableDamping=false;
+    controls.update();
+    controls.target.set(0,viewingClock?3.46:3.0,.03);
+    const distance=viewingClock?Math.max(12.9,8.65/camera.aspect):Math.max(29,25.5/camera.aspect);
+    controls.minDistance=viewingClock?4.7:5.8;
+    controls.maxDistance=Math.max(62,distance*1.35);
+    const direction=viewingClock?new T.Vector3(.13,.058,1).normalize():homeDirection;
+    camera.position.copy(direction).multiplyScalar(distance).add(controls.target);
+    controls.update();
+    controls.enableDamping=true;
+  }
+  function zoom(factor){
+    if(transition)return;
+    offset.copy(camera.position).sub(controls.target);
+    const distance=T.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);
+    camera.position.copy(offset.setLength(distance)).add(controls.target);
+    controls.update();
+  }
+  document.querySelector('#reset').addEventListener('click',()=>{if(!transition)reset();});
+  document.querySelector('#in').addEventListener('click',()=>zoom(.83));
+  document.querySelector('#out').addEventListener('click',()=>zoom(1.2));
+  canvas.addEventListener('keydown',event=>{
+    if(transition)return;
+    if(event.key==='+'||event.key==='='||event.key==='-'){
+      event.preventDefault();
+      zoom(event.key==='-'?1.2:.83);
+      return;
+    }
+    const direction={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.10],ArrowDown:[0,.10]}[event.key];
+    if(!direction) return;
+    event.preventDefault();
+    const orbit=new T.Spherical().setFromVector3(offset.copy(camera.position).sub(controls.target));
+    orbit.theta+=direction[0];
+    orbit.phi=T.MathUtils.clamp(orbit.phi+direction[1],controls.minPolarAngle,controls.maxPolarAngle);
+    camera.position.copy(offset.setFromSpherical(orbit)).add(controls.target);
+    controls.update();
+  });
+  let aspect=0;
+  new ResizeObserver(()=>{
+    const {clientWidth:w,clientHeight:h}=host;
+    if(!w||!h) return;
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,h,false);
+    if(!aspect||Math.abs(aspect-camera.aspect)>.45) reset();
+    aspect=camera.aspect;
+  }).observe(host);
 }
-document.addEventListener('visibilitychange',()=>{
-  sound.update(true,currentStage==='awake');
-  cancelAnimationFrame(frame);last=undefined;
-  if(!document.hidden)frame=requestAnimationFrame(animate);
-});
-if(!document.hidden)frame=requestAnimationFrame(animate);
 
-window.addEventListener('pagehide',()=>sound.close());
-window.addEventListener('pageshow',event=>{
-  if(!event.persisted)return;
-  sound.select(season);
-  sound.update(true,currentStage==='awake');
-});
+const host=document.querySelector('#studio');
+try{
+  if(host&&!document.body.hasAttribute("data-ar"))start(host);
+}catch(error){
+  console.error(error);
+  const notice=document.createElement('p');
+  notice.textContent='The 3D preview needs a browser with WebGL enabled.';
+  host.replaceChildren(notice);
+}
 
-return {};
+return {start};
 })();
 })();
-</script></body></html>
+</script>
+</body>
+</html>

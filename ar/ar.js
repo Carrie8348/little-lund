@@ -1,340 +1,221 @@
 import * as T from 'three';
 import {MindARThree} from './vendor/mindar-image-three.prod.js';
 import {a as Compiler} from './vendor/controller-mGt1s8dJ.js';
-import {cardPitch,approachCardPitch,cardClearance} from './card-pose.js';
-import {createSoundscape} from './soundscape.js';
-import {studio} from '../src/studio.js';
 import {createTrackingPose} from './tracking-pose.js';
-import {miniature} from '../src/miniature.js';
-import {seasons,lundSeason} from '../src/seasons.js';
+import {cardPitch,approachCardPitch,cardClearance} from './card-pose.js';
+import {start} from '../src/preview.js';
 
 const byId=id=>document.getElementById(id);
-const intro=byId('intro'), experience=byId('experience'), host=byId('camera');
-const start=byId('start'), exit=byId('exit'), status=byId('status'), guide=byId('guide');
-const explore=byId('explore'), back=byId('back'), resetView=byId('reset-view'), exploreHost=byId('explore-view');
-const exploreHint=byId('explore-hint'), gestureGuide=byId('gesture-guide');
-const gesturePreference='little-lund-gesture-guide-seen';
-let gesturesSeen=false;
-try{gesturesSeen=localStorage.getItem(gesturePreference)==='1';}catch{}
-const buttons=[...document.querySelectorAll('[data-season]')];
+const host=byId('camera'), studio=byId('studio'), status=byId('status'), dock=byId('dock');
+const landing=byId('intro'), viewer=byId('viewer'), guide=byId('guide');
+const explore=byId('explore'), back=byId('back-ar'), gesture=byId('gesture-guide');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let session=null;
-const sound=createSoundscape({preferPlayback:true}), soundToggle=byId('sound');
-function syncSoundToggle(){
-  soundToggle.setAttribute('aria-pressed',String(sound.enabled));
-  soundToggle.title=sound.enabled?'Sound on':'Sound off';
+let mode='landing', pending=false, tracked=false, everSeen=false, error='', source, view, attached, gestureCleanup;
+let targetRequest;
+const eye=new T.Vector3(), underside=new T.Vector3(), clockBase=new T.Vector3(-1.99,0,-.55);
+const descriptor=new URL('./assets/targets.mind',import.meta.url);
+function target(){
+  if(!targetRequest)targetRequest=fetch(descriptor).then(async response=>{
+    if(!response.ok)throw Error('Target missing');
+    const bytes=await response.arrayBuffer();
+    const [image]=new Compiler().importData(new Uint8Array(bytes));
+    const {width,height}=image.targetImage;
+    if(!width||!height)throw Error('Invalid target');
+    return {bytes,width,height};
+  }).catch(e=>{targetRequest=null;throw e;});
+  return targetRequest;
 }
-syncSoundToggle();
-soundToggle.addEventListener('click',()=>{sound.toggle();syncSoundToggle();});
-function syncSound(s){
-  if(session===s) sound.update(s.mode==='explore'||s.visible,s.exhibit.sequence.stage==='awake');
+function guidance(){
+  document.body.dataset.surface=mode;
+  landing.hidden=mode!=='landing';
+  viewer.hidden=mode==='landing';
+  guide.hidden=mode!=='ar'||pending||tracked;
+  dock.dataset.ready=String(mode==='explore'||tracked);
+  explore.hidden=mode!=='ar'||!everSeen||pending;
+  back.hidden=mode!=='explore';
+  status.textContent=pending?'Starting camera…':error;
+  status.hidden=!status.textContent;
 }
-const ray=new T.Raycaster(), cursor=new T.Vector2();
-
-function syncExploreHint(s){
-  const show=session===s&&s.mode==='ar'&&!s.starting&&s.visible&&!document.hidden
-    &&s.exhibit.sequence.stage==='awake'&&s.hintReady&&!s.hintFinished;
-  exploreHint.hidden=!show;
-  explore.classList.toggle('has-hint',show);
-  if(show)explore.setAttribute('aria-describedby','explore-hint-copy');
-  else explore.removeAttribute('aria-describedby');
+function gestureGuide(){
+  try{
+    if(localStorage.getItem('little-lund-002-gesture'))return;
+    localStorage.setItem('little-lund-002-gesture','1');
+  }catch{}
+  gesture.hidden=false;
+  const controller=new AbortController();
+  const options={signal:controller.signal,passive:true};
+  const hide=()=>{clearTimeout(timer);controller.abort();gesture.hidden=true;gestureCleanup=null;};
+  const timer=setTimeout(hide,5000);
+  let finger;
+  source.canvas.addEventListener('pointerdown',e=>{finger=[e.clientX,e.clientY];},options);
+  source.canvas.addEventListener('pointermove',e=>{if(finger&&Math.hypot(e.clientX-finger[0],e.clientY-finger[1])>5)hide();},options);
+  source.canvas.addEventListener('wheel',hide,options);
+  gestureCleanup=hide;
 }
-function finishExploreHint(s){
-  clearTimeout(s.hintTimer);
-  s.hintFinished=true;
-  syncExploreHint(s);
+function restore(){
+  if(!attached)return;
+  const {root,clock}=attached;
+  (clock?source.clockScene:source.scene).add(root);
+  attached=null;
 }
-function scheduleExploreHint(s){
-  s.hintTimer=setTimeout(()=>{
-    s.hintReady=true;
-    syncExploreHint(s);
-  },3000);
-}
-function hideGestureGuide(s){
-  s.gestureCleanup?.();
-  s.gestureCleanup=undefined;
-  gestureGuide.classList.remove('is-visible');
-  gestureGuide.setAttribute('aria-hidden','true');
-}
-function showGestureGuide(s,canvas){
-  if(gesturesSeen)return;
-  gesturesSeen=true;
-  try{localStorage.setItem(gesturePreference,'1');}catch{}
-  gestureGuide.classList.add('is-visible');
-  gestureGuide.setAttribute('aria-hidden','false');
-  const points=new Map(), listeners=new AbortController();
-  const options={passive:true,signal:listeners.signal};
-  canvas.addEventListener('pointerdown',event=>points.set(event.pointerId,[event.clientX,event.clientY]),options);
-  canvas.addEventListener('pointermove',event=>{
-    const point=points.get(event.pointerId);
-    if(point&&Math.hypot(event.clientX-point[0],event.clientY-point[1])>=4)hideGestureGuide(s);
-  },options);
-  for(const name of ['pointerup','pointercancel','lostpointercapture']){
-    canvas.addEventListener(name,event=>points.delete(event.pointerId),options);
+function stopCamera(){
+  const previous=view;
+  view=null;tracked=false;pending=false;
+  restore();
+  if(previous){
+    previous.copies.forEach(light=>light.shadow?.map?.dispose());
+    previous.ar.dispose();
   }
-  canvas.addEventListener('wheel',()=>hideGestureGuide(s),options);
-  const timeout=setTimeout(()=>hideGestureGuide(s),5000);
-  s.gestureCleanup=()=>{clearTimeout(timeout);listeners.abort();};
+  host.replaceChildren();
 }
-
-function guidance(s){
-  if(session!==s)return;
-  const exploring=s.mode==='explore';
-  const awake=s.exhibit.sequence.stage==='awake';
-  const scanning=!exploring&&!s.starting&&!s.visible;
-  guide.hidden=exploring||s.starting;
-  guide.classList.toggle('is-scanning',scanning);
-  guide.setAttribute('aria-hidden',String(!scanning));
-  explore.hidden=exploring||!awake||!s.seen;
-  syncExploreHint(s);
-  back.hidden=resetView.hidden=!exploring;
-  status.textContent=exploring?(s.cameraError||''):s.starting?'Starting camera...':s.visible&&s.exhibit.sequence.stage==='sleeping'?'Tap the library to wake it up.':'';
+function showExplore(){
+  source.enableAudio();source.useExplore();source.suspend();
+  stopCamera();
+  mode='explore';guidance();gestureGuide();
+  requestAnimationFrame(()=>source.reset());
 }
-function applyLight(s){
-  const config=seasons[s.season];
-  if(s.studio)s.studio.light(config,false);
-  if(s.ar){
-    s.ar.renderer.toneMappingExposure=config.exposure;
-    s.cameraView.hemi.color.set(config.sky);s.cameraView.key.color.set(config.sky);
-  }
-}
-function select(s,season,snap=false){
-  s.season=season;
-  s.exhibit.select(season,snap||reduced.matches);
-  sound.select(season);
-  applyLight(s);
-  buttons.forEach(button=>button.setAttribute('aria-pressed',String(season===button.dataset.season)));
-}
-function createSession(data,aspect){
-  const s={data,aspect,mode:'ar',seen:false,visible:false,starting:true};
-  s.exhibit=miniature(stage=>{
-    guidance(s);
-    syncSound(s);
-    if(stage==='emergence'&&!s.emergeSound){
-      s.emergeSound=true;sound.cue('emerge');
-    }
-    if(stage==='awake'){
-      scheduleExploreHint(s);
-      sound.cue('wake');
-    }
-  });
-  select(s,lundSeason(),true);
-  return s;
-}
-
-function createCamera(s){
+function makeCamera(data){
   const ar=new MindARThree({container:host,maxTrack:1,
     uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:3,missTolerance:4,
     filterMinCF:.001,filterBeta:650});
-  ar.targetBytes=s.data;
-  const {scene,renderer,camera}=ar, anchor=ar.addAnchor(0);
-  scene.background=null;renderer.setClearColor(0,0);
+  ar.targetBytes=data.bytes;
+  const {scene,renderer,camera}=ar,anchor=ar.addAnchor(0);
+  renderer.setClearColor(0,0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.localClippingEnabled=true;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-  const hemi=new T.HemisphereLight('#fff1dc','#817372',1.75);
-  const key=new T.DirectionalLight('#fff3df',2.05);
-  const rim=new T.DirectionalLight('#ffe4cd',.74);
-  key.position.set(-4,9,5);rim.position.set(3,5,-5);
-  key.castShadow=true;
-  s.ar=ar;
-  const exhibit=s.exhibit;
-  const display=new T.Group();
-  scene.add(display);
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.04;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const display=new T.Group(),mount=new T.Group(),lift=new T.Group(),lighting=new T.Group();
+  scene.add(display);display.add(mount);mount.add(lift,lighting);
   display.visible=false;
   const pose=createTrackingPose(display);
-  const mount=new T.Group();
-  // The miniature pivots inside the tracked anchor, around the card's horizontal axis.
-  const base=new T.Box3().setFromObject(exhibit.root.children[0]).min;
-  const eye=new T.Vector3();
-  function positionMount(dt,snap){
-    camera.getWorldPosition(eye);
-    display.worldToLocal(eye);
-    const target=cardPitch(eye);
-    const pitch=snap?target:approachCardPitch(mount.rotation.x,target,dt);
-    mount.rotation.x=pitch;
-    mount.position.z=cardClearance(pitch,scale,base);
-  }
-  const scale=Math.min(.078,.86/(6.53*s.aspect));
-  Object.assign(key.shadow.camera,{left:-7*scale,right:7*scale,top:7*scale,bottom:-7*scale,near:.25*scale,far:22*scale});
-  key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1024,1024);
-  key.shadow.normalBias=.028*scale;key.shadow.bias=-.00015;key.shadow.radius=2;
-  mount.scale.setScalar(scale);
-  display.add(mount);
-  mount.add(exhibit.root,hemi,key,key.target,rim,rim.target);
-  let frameLast,returning=0;
-  s.cameraView={hemi,key};
-  applyLight(s);
+  const setup={ar,display,mount,lift,lighting,pose,data,last:0,gotAt:0,first:false,profile:null,copies:[]};
   anchor.onTargetUpdate=()=>{
-    if(s.ar!==ar||!anchor.visible)return;
+    if(view!==setup||!anchor.visible)return;
     const now=performance.now();
-    const wasVisible=display.visible&&pose.visible(now);
+    const acquiring=!tracked||!pose.visible(now);
     pose.sample(anchor.group.matrix,now);
-    if(wasVisible)return;
-    display.visible=true;s.visible=true;frameLast=undefined;
-    positionMount(0,true);
-    sound.recover();syncSound(s);
-    if(!s.seen){
-      s.seen=true;
-      sound.cue('recognize');
-      exhibit.sequence.replay(reduced.matches);
-    }else if(!reduced.matches){
-      returning=.001;exhibit.root.scale.setScalar(.91);
-    }
-    guidance(s);
+    if(!acquiring)return;
+    setup.gotAt=now;setup.first=!everSeen;
+    everSeen=true;tracked=true;display.visible=true;
+    guidance();
   };
-  s.cameraView.render=time=>{
-    if(display.visible&&!pose.visible(performance.now())){
-      display.visible=false;s.visible=false;frameLast=undefined;
-      syncSound(s);guidance(s);
+  source.connectPicking(renderer.domElement,camera);
+  return setup;
+}
+async function startCamera(){
+  source.enableAudio();source.suspend();
+  gestureCleanup?.();
+  stopCamera();
+  mode='ar';pending=true;error='';guidance();
+  const token={};startCamera.token=token;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('secure-camera');
+    const data=await target();
+    if(startCamera.token!==token||mode!=='ar')return;
+    guide.style.setProperty('--target-aspect',data.width/data.height);
+    view=makeCamera(data);
+    const current=view;
+    await current.ar.start();
+    if(view!==current||mode!=='ar')return;
+    pending=false;source.enableAudio();guidance();
+  }catch(cause){
+    if(startCamera.token!==token||mode!=='ar')return;
+    console.warn('Cathedral camera could not start',cause);
+    error=cause.message==='secure-camera'?'Camera access requires HTTPS or localhost.':
+      cause.name==='NotAllowedError'?'Camera access was denied. To scan the postcard, allow camera access and choose Back to AR.':
+      'Camera or image target unavailable. You can try Back to AR again.';
+    showExplore();
+  }
+}
+function tick(now){
+  if(!view||pending)return;
+  const {display,mount,lift,pose,ar,data}=view;
+  if(tracked&&!pose.visible(now)){
+    tracked=false;display.visible=false;guidance();
+  }
+  if(!tracked)return;
+  const dt=view.last?Math.min(.065,(now-view.last)/1000):0;
+  view.last=now;
+  ar.camera.getWorldPosition(eye);
+  display.worldToLocal(eye);
+  const pitch=cardPitch(eye);
+  mount.rotation.x=(dt&&!reduced.matches)?approachCardPitch(mount.rotation.x,pitch,dt):pitch;
+  const clock=Boolean(attached?.clock);
+  const widthRatio=data.width/data.height;
+  const scale=clock?.050:Math.min(.046,.59/(13.87*widthRatio));
+  mount.scale.setScalar(scale);
+  mount.position.z=cardClearance(mount.rotation.x,scale,clock?clockBase:underside);
+  const progress=reduced.matches?1:T.MathUtils.smoothstep(now-view.gotAt,0,view.first?760:230);
+  lift.scale.setScalar(view.first?.66+.34*progress:.91+.09*progress);
+  lift.position.y=view.first?-.46*(1-progress):0;
+  display.updateMatrixWorld(true);
+}
+function render(root,clock){
+  if(mode!=='ar')return false;
+  if(!view||pending)return true;
+  const {ar,lift,lighting}=view;
+  if(root&&attached?.root!==root){
+    restore();
+    lift.add(root);
+    attached={root,clock};
+  }
+  if(tracked&&root){
+    const lights=clock?source.clockLights:source.lights;
+    if(view.profile!==clock){
+      lighting.clear();
+      view.copies=lights.map(light=>{
+        const copy=light.clone();
+        if(copy.castShadow){
+          copy.shadow.mapSize.set(1024,1024);
+          copy.shadow.normalBias=.001;
+          copy.shadow.bias=-.0002;
+        }
+        lighting.add(copy);
+        if(copy.isDirectionalLight)lighting.add(copy.target);
+        return copy;
+      });
+      view.profile=clock;
     }
-    if(display.visible){
-      const dt=frameLast===undefined?0:Math.min(.05,(time-frameLast)/1000);
-      frameLast=time;
-      positionMount(dt,reduced.matches);
-      if(returning){
-        returning+=dt;
-        exhibit.root.scale.setScalar(.91+.09*Math.min(1,returning/.23));
-        if(returning>=.23)returning=0;
+    for(const [i,light] of lights.entries()){
+      const copy=view.copies[i];
+      copy.position.copy(light.position);copy.color.copy(light.color);copy.intensity=light.intensity;
+      if(copy.castShadow){
+        const scale=view.mount.scale.x,camera=copy.shadow.camera;
+        Object.assign(camera,{left:-10*scale,right:10*scale,top:11*scale,bottom:-11*scale,near:.5*scale,far:34*scale});
+        camera.updateProjectionMatrix();
       }
-      display.updateMatrixWorld(true);
-      exhibit.update(dt,reduced.matches,exhibit.root.matrixWorld);
     }
-    renderer.render(scene,camera);
-  };
-  renderer.domElement.addEventListener('click',event=>{
-    sound.unlock();
-    if(!s.visible||exhibit.sequence.stage!=='sleeping')return;
-    const r=renderer.domElement.getBoundingClientRect();
-    cursor.set(2*(event.clientX-r.left)/r.width-1,1-2*(event.clientY-r.top)/r.height);
-    ray.setFromCamera(cursor,camera);
-    if(ray.intersectObject(exhibit.foundation,true).some(hit=>{
-      for(let object=hit.object;object;object=object.parent)if(!object.visible)return false;
-      return true;
-    }))exhibit.sequence.wake();
+  }
+  ar.renderer.render(ar.scene,ar.camera);
+  return true;
+}
+const adapter={
+  bind(api){
+    source=api;
+    underside.copy(new T.Box3().setFromObject(api.cathedral.children[0]).min);
+  },
+  guiding:()=>!gesture.hidden,
+  isAR:()=>mode==='ar',
+  available:()=>mode==='explore'||(mode==='ar'&&!pending&&tracked),
+  tick,render
+};
+
+try{
+  start(studio,adapter);
+  byId('start').addEventListener('click',startCamera);
+  explore.addEventListener('click',()=>{error='';showExplore();});
+  back.addEventListener('click',startCamera);
+  byId('exit').addEventListener('click',()=>{
+    gestureCleanup?.();source.suspend();stopCamera();mode='landing';error='';guidance();
   });
-  return ar;
-}
-
-function stopCamera(s){
-  const ar=s.ar;
-  s.ar=s.cameraView=undefined;
-  s.visible=false;
-  if(ar)ar.dispose();
-  host.replaceChildren();
-}
-
-async function startCamera(s){
-  s.mode='ar';s.starting=true;s.cameraError='';
-  hideGestureGuide(s);
-  s.studio?.dispose();s.studio=undefined;
-  s.exhibit.root.scale.setScalar(1);
-  exploreHost.hidden=true;host.hidden=false;
-  syncSound(s);guidance(s);
-  const ar=createCamera(s);
-  try{
-    await ar.start();
-    if(session!==s||s.ar!==ar)return;
-    sound.recover();
-    s.starting=false;guidance(s);
-    ar.renderer.setAnimationLoop(s.cameraView.render);
-  }catch(error){
-    if(session===s&&s.ar===ar)throw error;
-  }
-}
-
-function openExplore(s){
-  const view=studio(exploreHost);
-  s.mode='explore';s.starting=false;s.studio=view;
-  finishExploreHint(s);
-  stopCamera(s);
-  s.exhibit.root.scale.setScalar(1);
-  view.scene.add(s.exhibit.root);
-  view.controls.enableDamping=!reduced.matches;
-  exploreHost.hidden=false;host.hidden=true;
-  applyLight(s);syncSound(s);guidance(s);
-  showGestureGuide(s,view.dom);
-  let last;
-  view.renderer.setAnimationLoop(time=>{
-    const dt=last===undefined?0:Math.min(.05,(time-last)/1000);
-    last=time;
-    s.exhibit.update(dt,reduced.matches);
-    view.render();
+  window.addEventListener('pagehide',()=>{
+    if(mode==='ar'){source.suspend();stopCamera();mode='landing';guidance();}
   });
+  guidance();
+}catch(cause){
+  console.error(cause);
+  byId('start').disabled=true;
+  byId('error').textContent='This experience needs a browser with WebGL enabled.';
 }
-
-async function run(){
-  if(session||start.disabled)return;
-  if(!navigator.mediaDevices?.getUserMedia){
-    byId('error').textContent='Camera access needs HTTPS or localhost in a supported browser.';
-    return;
-  }
-  sound.unlock();
-  start.disabled=true;
-  byId('error').textContent='Starting camera...';
-  let s;
-  try{
-    const response=await fetch('./assets/targets.mind');
-    if(!response.ok)throw new Error('Target unavailable');
-    const data=await response.arrayBuffer();
-    const [target]=new Compiler().importData(data);
-    if(!target)throw new Error('Invalid target');
-    intro.hidden=true;experience.hidden=false;byId('seasons').hidden=false;
-    s=createSession(data,target.targetImage.width/target.targetImage.height);
-    session=s;
-    await startCamera(s);
-  }catch(error){
-    if(s&&session!==s)return;
-    close(error.message==='Target unavailable'||error.message==='Invalid target'
-      ? 'The compiled postcard target is missing or invalid.'
-      : 'Could not start AR. Check camera permission and availability, then try again.');
-    console.error(error);
-  }
-}
-function close(message){
-  const s=session;
-  session=null;
-  sound.close();
-  if(s){
-    finishExploreHint(s);hideGestureGuide(s);
-    s.studio?.dispose();
-    stopCamera(s);
-  }
-  exploreHost.hidden=true;host.hidden=false;
-  host.replaceChildren();intro.hidden=false;experience.hidden=true;start.disabled=false;
-  byId('error').textContent=message||'Allow camera access, then point your camera at the front of the postcard.';
-}
-start.addEventListener('click',run);
-explore.addEventListener('click',()=>{
-  const s=session;
-  if(!s||s.mode!=='ar'||s.exhibit.sequence.stage!=='awake')return;
-  sound.unlock();
-  try{openExplore(s);}catch(error){console.error(error);}
-});
-back.addEventListener('click',async()=>{
-  const s=session;
-  if(!s||s.mode!=='explore')return;
-  sound.unlock();
-  try{await startCamera(s);}catch(error){
-    if(session!==s)return;
-    s.cameraError='Camera unavailable. Tap Back to AR to try again.';
-    try{openExplore(s);}catch(recoveryError){close(s.cameraError);console.error(recoveryError);}
-    console.error(error);
-  }
-});
-resetView.addEventListener('click',()=>session?.studio?.reset());
-exit.addEventListener('click',()=>close());
-byId('dismiss-explore-hint').addEventListener('click',()=>{
-  if(session){finishExploreHint(session);explore.focus({preventScroll:true});}
-});
-buttons.forEach(button=>button.addEventListener('click',()=>{
-  if(session){sound.unlock();select(session,button.dataset.season);}
-}));
-document.addEventListener('visibilitychange',()=>{
-  if(session){
-    if(!document.hidden)sound.recover();
-    syncSound(session);
-    syncExploreHint(session);
-  }
-});
-window.addEventListener('pagehide',()=>close());
