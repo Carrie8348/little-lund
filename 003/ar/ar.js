@@ -14,9 +14,20 @@ const target=()=>bytes??=fetch('./targets.mind').then(async r=>{
  if(!r.ok||data.byteLength!==815125)throw Error('Missing target')
  return data
 }).catch(e=>{bytes=null;throw e})
-// A single owner for the three invitations. Keep progress across house changes.
-let stepDone=false,activityDone=false,invited=false,explored=false,gestureSeen=false
-let settledAt=0,idleSince=0
+// A single owner for the invitations. Keep progress across house changes.
+let stepDone=false,activityDone=false,gestureSeen=false
+let settledAt=0,idleSince=0,timer,exiting=false
+const offered=new Set(),completed=new Set(),touches=new Set()
+function exitExperience(){
+ exiting=true
+ clearInterval(timer)
+ sizing.disconnect()
+ viewer.suspend?.()
+ release()
+ viewer.audio.dispose()
+ // A fresh document also discards the module-owned WebGL loop and listeners.
+ location.reload()
+}
 function status(text){
  const scanning=document.body.classList.contains('scanning')
  $('#message').textContent=text
@@ -25,6 +36,7 @@ function status(text){
  coordinate()
 }
 function coordinate(){
+ if(exiting)return
  const {ready,open,moving,performing}=viewer.guidance()
  const now=performance.now(),ar=document.body.classList.contains('tracked')
  const available=(ar&&now>=settledAt)||document.body.classList.contains('explore')
@@ -35,15 +47,22 @@ function coordinate(){
  }
  if(ready&&guide.hidden)activityDone=true
  const prompting=ready&&!activityDone&&!guide.hidden
- const eligible=ar&&available&&!explored&&!moving&&!performing&&!prompting&&
-   (open?activityDone:stepDone)&&!document.hidden
- if(!eligible)idleSince=0
+ const mode=ar?'ar':'explore'
+ const eligible=available&&!completed.has(mode)&&!moving&&!performing&&
+   $('#tip').hidden&&$('#note').hidden&&!document.hidden&&!$('#credits').open
+ if(!eligible||touches.size)idleSince=0
  else if(!idleSince)idleSince=now
- else if(now-idleSince>=3000)invited=true
- const offer=invited&&ar&&available&&!explored
+ else if(now-idleSince>=3000)offered.add(mode)
+ const offer=eligible&&offered.has(mode)
  const phase=offer?'offer':!available||moving||performing||!$('#tip').hidden?'none':
   prompting?'activity':!open&&!stepDone?'step':'none'
- if(footer.dataset.phase===phase)return
+ if(footer.dataset.phase===phase&&footer.dataset.mode===mode)return
+ footer.dataset.mode=mode
+ if(offer){
+  $('#invitation strong').textContent=ar?"There's more to explore!":"Ready to return to your postcard?"
+  $('#invitation p').textContent=ar?'Explore in 3D to discover every little detail.':'Tap Back to AR.'
+  $('#decline').setAttribute('aria-label',ar?'Dismiss Explore in 3D invitation':'Dismiss Back to AR invitation')
+ }
  footer.dataset.phase=phase
  $('#invite').hidden=!offer
  $('#mode').classList.toggle('has-hint',offer)
@@ -56,18 +75,21 @@ function installGuidance(){
   <div id="invitation" role="status"><strong>There's more to explore!</strong><p>Explore in 3D to discover every little detail.</p></div>
   <button id="decline" aria-label="Dismiss Explore in 3D invitation">×</button></div>`)
  $('#quiet').onclick=()=>{stepDone=true;coordinate()}
- $('#decline').onclick=()=>{explored=true;coordinate()}
+ $('#decline').onclick=()=>{completed.add($('footer').dataset.mode);coordinate()}
  $('#action').addEventListener('click',()=>{stepDone=true;$('#tip').hidden=true;coordinate()})
  $('#skip').addEventListener('click',()=>{activityDone=true;coordinate()})
  $('#tip').onclick=()=>{$('#tip').hidden=true;coordinate()}
- for(const type of ['pointerdown','wheel','keydown','change']){
+ for(const type of ['pointerdown','pointerup','pointercancel','wheel','keydown','change']){
   document.addEventListener(type,e=>{
+   if(type==='pointerdown')touches.add(e.pointerId)
+   if(type==='pointerup'||type==='pointercancel')touches.delete(e.pointerId)
    idleSince=0
    if(e.target.closest('canvas,nav,#marks,select,#first'))$('#tip').hidden=true
   },true)
  }
  document.addEventListener('click',coordinate)
- setInterval(coordinate,150)
+ window.addEventListener('blur',()=>{touches.clear();idleSince=0})
+ timer=setInterval(coordinate,150)
 }
 function release(){
  revision++
@@ -78,10 +100,11 @@ function release(){
 function explore(message=''){
  release()
  document.body.className='explore'
+ $('#exit').textContent='Exit 3D'
  $('#mode').textContent='Back to AR'
  status('')
  viewer.switchMode(null)
- explored=true
+ completed.add('ar')
  try{gestureSeen ||= !!localStorage.getItem('ll003-gesture-v2')}catch{}
  const first=!gestureSeen&&!document.hidden
  if(first){
@@ -134,6 +157,7 @@ async function scan(){
  release();const token=revision
  $('#tip').hidden=true
  document.body.className='scanning';status('Starting camera…')
+ $('#exit').textContent='Exit AR'
  $('#mode').textContent='Explore in 3D'
  viewer.switchMode(null);viewer.suspend()
  try{
@@ -156,7 +180,7 @@ $('#start').onclick=async()=>{
   const content=new DOMParser().parseFromString(await template,'text/html')
   const css=document.createElement('link')
   css.rel='stylesheet';css.href='../style.css'
-  const extra=css.cloneNode();extra.href='./ar.css'
+  const extra=css.cloneNode();extra.href='./ar.css?mode=2'
   document.head.append(css,extra)
   content.querySelector('script').remove()
   document.body.replaceChildren(...content.body.children)
@@ -164,18 +188,20 @@ $('#start').onclick=async()=>{
   $('main').insertAdjacentHTML('afterbegin','<div id="camera"></div>')
   $('main').insertAdjacentHTML('beforeend','<div id="scan" role="status"><div id="frame" class="scan-frame"><span></span></div><div class="scan-copy"><strong>Find Kulturen</strong><p>Point your camera at the front of your postcard.</p><div id="message">Starting camera…</div></div></div>')
   $('footer').insertAdjacentHTML('afterbegin','<button hidden id="tip" title="Dismiss instructions"></button>')
-  $('header').insertAdjacentHTML('beforeend','<button id="mode" disabled>Explore in 3D</button>')
+  $('header').insertAdjacentHTML('beforeend','<button id="mode" disabled>Explore in 3D</button><button id="exit">Exit AR</button>')
+  $('#exit').onclick=exitExperience
   $('.arrow').insertAdjacentHTML('afterend','<button id="quiet" aria-label="Dismiss guidance">×</button>')
   document.body.className='scanning'
   if(!document.querySelector('main canvas'))throw Error('Missing viewer')
   await import('../src/preview.js?guidance=1')
+  if(exiting)return
   $('#mode').disabled=false
-  $('#mode').onclick=()=>{viewer.unlock();if(document.body.classList.contains('explore'))scan();else explore()}
+  $('#mode').onclick=()=>{viewer.unlock();if(document.body.classList.contains('explore')){completed.add('explore');scan()}else explore()}
   installGuidance()
   $('#room').addEventListener('change',()=>{
    if(session&&$('#room').value){const value=$('#room').value;explore();$('#room').value=value;viewer.room()}
   },true)
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.body.classList.contains('explore'))explore()})
+  document.addEventListener('visibilitychange',()=>{if(!exiting&&document.hidden&&!document.body.classList.contains('explore'))explore()})
   addEventListener('pagehide',release)
   addEventListener('pageshow',e=>{if(e.persisted)explore()})
   viewer.unlock();scan()
