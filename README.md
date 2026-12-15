@@ -1,41 +1,50 @@
-# LITTLE LUND · No.001 — The Library
+# LITTLE LUND
 
-Phase 01 interactive Three.js prototype · V0.4.1
+*Bringing local heritage to life, one postcard at a time.*
 
-## Open the preview
+LITTLE LUND is an independent interactive cultural tourism project that transforms physical postcards into miniature augmented reality experiences inspired by Lund, Sweden.
 
-Extract the ZIP contents directly into `/Users/hicarrie/Downloads/little-lund`. Open **Preview.html** in a WebGL-enabled browser. The standalone preview works offline and needs no server, dependency installation, or account.
+## Collection 01 — Discover Lund
 
-Choose a season, then click the building or **Wake me up** after the entrance animation. Drag to orbit and scroll or pinch to zoom. **Day / Dusk**, **Transparent Preview**, **Replay Experience**, and **Reset View** help test the scene.
+| Postcard | Story | Theme | Experience |
+| --- | --- | --- | --- |
+| **No.001 — The Library** | One postcard. Four seasons. | Nature | [Wake the Library](https://carrie8348.github.io/little-lund/ar/) |
+| **No.002 — The Cathedral** | One postcard. A thousand moments. | Time | [Ring the bells](https://carrie8348.github.io/little-lund/002/ar/) |
+| **No.003 — Kulturen** | One postcard. Many lives. | Humanity | [Step inside](https://carrie8348.github.io/little-lund/003/ar/) |
+| **No.004 — The Botanical Garden** | One postcard. A world in bloom. | Life | In development. |
 
-## Edit the source
+## A souvenir you can revisit
 
-Edit `index.html`, `style.css`, and the modules in `src/`. With Python 3, run `python3 -m http.server 4173 --bind 127.0.0.1` from the project directory and open [the local server](http://127.0.0.1:4173/). Alternatively run `node build-preview.mjs` to regenerate the double-clickable HTML. The static source uses relative paths and can later be hosted from a GitHub Pages project subdirectory.
+Each card offers a small invitation to look closer. Follow the ivy through four seasons, listen to the cathedral bells or compare a croft with a professor’s home. Visitors can revisit a place after leaving Lund and share it with someone who has never been there.
 
-| Module | Responsibility |
+## How to explore
+
+Scan the QR code, tap **Start AR Experience** and allow camera access. Frame the front of the matching postcard in even light. Choose **Explore in 3D** to set the postcard aside and rotate or enlarge the miniature. No separate app is required.
+
+## Miniatures and historical interpretation
+
+Soft surfaces, sculpted details and restrained movements give the models the character of handmade objects. In Kulturen, a turning page and a treadle connect the architecture to everyday work. The [room inventory](003/Kulturen_V0.4_References.md), [household stories](003/Kulturen_V0.5_History.md) and [character notes](003/Characters.md) distinguish source evidence from interpretation. Faces and performances are artistic studies.
+
+This independent project claims no affiliation with or endorsement by Kulturen, Visit Lund, Lunds kommun or Lund University.
+
+## Code and technical guides
+
+JavaScript and Three.js render the miniatures. MindAR tracks the printed image, Web Audio plays locally bundled cues, and GitHub Pages serves the static files.
+
+| Location | Technical documentation |
 | --- | --- |
-| `studio.js`, `preview.js` | Alpha renderer, lighting, camera controls, and preview UI |
-| `miniature.js`, `library.js` | Ground anchor, scene assembly, and the library geometry |
-| `art.js`, `ivy.js` | Procedural shapes, materials, instancing, vines and leaves |
-| `seasons.js`, `decorations.js`, `particles.js` | Stockholm season selection, seasonal styles, objects and effects |
-| `awakening.js` | Discovery, emergence, sleep, progressive lighting, replay |
+| Root, including `ar/`, `src/` and `vendor/` | [The Library](LIBRARY.md) · [AR checks](AR-VERIFICATION.md) |
+| `002/` | [The Cathedral](002/README.md) · [Deployment](002/DEPLOYMENT.md) |
+| `003/` | [Kulturen](003/README.md) · [Image target](003/ar/target-lock.json) |
 
-The Three.js r160 dependency and its MIT license are included under `vendor/three/`. All miniature artwork is generated from code.
+Each experience resolves its own files. Serve the repository over HTTPS or use localhost for camera testing.
 
-## Phase 03 · WebAR integration
+## Rights and credits
 
-The WebAR entry point is `ar/index.html`. Serve the project root on HTTPS, or use [localhost](http://127.0.0.1:4173/ar/) for a desktop development test. From the project root, run `python3 -m http.server 4173 --bind 127.0.0.1` for localhost. Keep relative paths intact when testing on GitHub Pages. There are no CDN runtime dependencies. The regular `Preview.html` still opens directly and needs no server.
+See the [Library photograph credit](ar/PHOTO-CREDIT.md), [seasonal audio notes](ar/AUDIO.md), [Cathedral architectural references](002/ARCHITECTURAL-REFERENCES.md), [clock references](002/CLOCK-REFERENCES.md) and [Kulturen recording credits](003/Audio.md). The Kulturen piano uses edited Salamander Grand Piano samples by Alexander Holm under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
-The print and scan target is the approved borderless photograph, stored byte-for-byte as `ar/assets/postcard-front.png`. The AR page loads its compiled target at `ar/assets/targets.mind`. The accompanying `target-lock.json` records the SHA-256 hashes, dimensions and detected features. Print or display the supplied PNG at its original aspect ratio.
+The bundled [Three.js](vendor/three/Three-LICENSE.txt) and [MindAR](ar/vendor/LICENSE-MindAR.txt) distributions retain their own notices. Third-party works remain subject to their respective terms. No project-wide licence is granted for the original artwork, postcard designs, text or code.
 
-On HTTPS, start AR, grant camera access and scan the final postcard. Verify the reveal, tap to wake, switch through all four seasons, move the card, remove it from the frame, reintroduce it and exit. Start a second time to verify camera release and a fresh session.
+Concept, design & development by Carrie Qian.
 
-## Seasonal soundscape
-
-Use the speaker button in the camera view to turn sound on or off. The sound design, licensing and verification are documented in [ar/AUDIO.md](ar/AUDIO.md).
-
-## Test sound from the offline preview
-
-Open **Preview.html** directly in Chrome. The speaker at the upper left of the 3D view toggles sound and remembers your preference when local browser storage is available. Click **Replay Experience** with sound on to hear the emergence cue after the browser unlocks audio. Then click **Wake me up** and wait for an intermittent seasonal sound, or select a different season to hear the transition cue. Reduced-motion mode skips the emergence animation and its cue.
-
-The offline preview embeds the existing sound engine and needs no camera, tracking, server or internet connection. Chrome showed its Audio playing indicator on the actual local Preview.html after Replay Experience.
+Designed in Lund, Sweden.

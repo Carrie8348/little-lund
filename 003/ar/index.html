@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LITTLE LUND / No.003 · Kulturen</title>
+<link rel="icon" href="data:,"><style>:root{color-scheme:light;font:16px system-ui,sans-serif;background:#f4efe6;color:#33271e}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}
+#intro{min-height:100svh;padding:2rem 1.25rem;display:grid;place-content:center;text-align:center;justify-items:center}
+.brand{font-size:.72rem;font-weight:750;letter-spacing:.23em}
+h1{font:normal clamp(3rem,13vw,6rem)/1 Georgia,serif;margin:.15em 0}
+button{font:inherit;min-height:44px;border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;cursor:pointer}
+button:focus-visible{outline:2px solid #e6a862;outline-offset:3px}
+#start{background:#703b2c;color:#fff;margin-top:1rem}
+#error{font-size:.93rem;max-width:28rem;min-height:3em}</style></head>
+<body>
+<main id="intro">
+<p class="brand">LITTLE LUND / No.003</p><h1>Kulturen</h1>
+<p>One postcard. Many lives.</p>
+<button id="start" type="button">Start AR Experience</button>
+<p id="error" role="status">Allow camera access, then point your camera at the front of the postcard.</p>
+</main>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/renderers/CSS3DRenderer.js":"./vendor/CSS3DRenderer.js"}}</script>
+<script type="module" src="./ar.js"></script></body></html>

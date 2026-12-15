@@ -1,0 +1,29 @@
+body{background:#f4efe6}
+header{display:grid;grid-template-columns:1fr auto;align-items:center;padding: max(4px,env(safe-area-inset-top)) 10px 5px}
+header small,header em,footer>p{display:none}
+header h1{font-size:23px;text-align:left;padding-left:9px}
+nav{grid-column:1/3;grid-row:2;margin:0 auto;width:min(100%,470px);flex-direction:row}
+#mode,#tip{font:600 13px system-ui;background:#304e43;color:#fff4d8;padding:0 15px}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:50px;width:max-content;max-width:92%}
+main{isolation:isolate;overflow:hidden}
+#camera{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+#camera>:not(video){display:none}
+#scan{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#1f29263a;pointer-events:none}
+#frame{width:min(78vw,48vh);aspect-ratio:1703/1208;border:2px solid #fff3cc;border-radius:10px;overflow:hidden}
+#frame:before{content:'';display:block;height:2px;background:#ffdd85;animation:seek 2.8s ease-in-out infinite alternate}
+@keyframes seek{to{transform:translateY(min(54vw,33vh))}}
+#message{font:600 14px system-ui;background:#263a32e0;color:white;padding:10px 16px;border-radius:22px}
+.scanning footer,.scanning nav,.scanning #marks,.scanning #actions,.scanning #room,body:not(.explore) #reset{display:none}
+.scanning main>canvas{visibility:hidden}
+footer{position:relative;padding-top:5px}
+#quiet{position:absolute;left:calc(50% + 107px);bottom:20px;width:44px;font-size:20px}
+footer.quiet .arrow,footer.quiet #quiet,footer:has(.secondary) #quiet{display:none}
+footer.quiet #action{animation:none}
+#guide{max-width:80%}
+#skip{right:-40px}
+#note{max-height:24dvh;overflow:auto}
+#credits[open] p{display:block}
+@media(max-height:600px) and (orientation:landscape){
+header{display:block}header h1{display:none}#frame{width:45vw}#quiet{left:auto;right:0;bottom:0}#credits{position:absolute;right:2px;bottom:46px;background:#fff9eb}#action{min-width:0}#note{max-height:40dvh}#skip{position:static}
+}
+@media(max-height:700px){aside,nav span{display:none}#quiet{bottom:4px}#hint{font-size:12px}}
