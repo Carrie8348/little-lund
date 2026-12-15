@@ -4,21 +4,15 @@ header small,header em,footer>p{display:none}
 header h1{font-size:23px;text-align:left;padding-left:9px}
 nav{grid-column:1/3;grid-row:2;margin:0 auto;width:min(100%,470px);flex-direction:row}
 #mode,#tip{font:600 13px system-ui;background:#304e43;color:#fff4d8;padding:0 15px}
-#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:50px;width:max-content;max-width:92%}
 main{isolation:isolate;overflow:hidden}
 #camera{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
 #camera>:not(video){display:none}
 #scan{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#1f29263a;pointer-events:none}
-#frame{width:min(78vw,48vh);aspect-ratio:1703/1208;border:2px solid #fff3cc;border-radius:10px;overflow:hidden}
-#frame:before{content:'';display:block;height:2px;background:#ffdd85;animation:seek 2.8s ease-in-out infinite alternate}
-@keyframes seek{to{transform:translateY(min(54vw,33vh))}}
-#message{font:600 14px system-ui;background:#263a32e0;color:white;padding:10px 16px;border-radius:22px}
 .scanning footer,.scanning nav,.scanning #marks,.scanning #actions,.scanning #room,body:not(.explore) #reset{display:none}
 .scanning main>canvas{visibility:hidden}
 footer{position:relative;padding-top:5px}
 #quiet{position:absolute;left:calc(50% + 107px);bottom:20px;width:44px;font-size:20px}
-footer.quiet .arrow,footer.quiet #quiet,footer:has(.secondary) #quiet{display:none}
-footer.quiet #action{animation:none}
+
 #guide{max-width:80%}
 #skip{right:-40px}
 #note{max-height:24dvh;overflow:auto}
@@ -27,3 +21,42 @@ footer.quiet #action{animation:none}
 header{display:block}header h1{display:none}#frame{width:45vw}#quiet{left:auto;right:0;bottom:0}#credits{position:absolute;right:2px;bottom:46px;background:#fff9eb}#action{min-width:0}#note{max-height:40dvh}#skip{position:static}
 }
 @media(max-height:700px){aside,nav span{display:none}#quiet{bottom:4px}#hint{font-size:12px}}
+.scan-frame{border:1px solid #fff2d6c9;border-radius:13px;overflow:hidden;position:relative;box-shadow:0 0 0 100vmax #16130e34}
+.scan-frame span{height:1px;background:#ffe5a7;box-shadow:0 0 9px #fff3cc;position:absolute;left:8%;right:8%;animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%,100%{top:12%;opacity:.4}50%{top:88%;opacity:.9}}
+.scan-copy{z-index:1;background:#251c15d9;color:#fff4db;padding:10px 15px;border-radius:12px}
+.scan-copy p{margin:3px 0;font: .84rem/1.35 system-ui}
+@media(prefers-reduced-motion:reduce){.scan-frame span{animation:none;top:50%}}
+@keyframes explore-pulse{50%{outline-offset:6px;outline-color:#f3cb9570}}
+#scan{opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s;max-width:100%}
+.scanning #scan{opacity:1;visibility:visible;transition-delay:0s}
+.explore #scan{display:none}
+#frame{aspect-ratio:1703/1208;width:min(78vw,52svh,440px)}
+.scan-copy{max-width:min(90%,350px)}
+.scan-copy strong{font:normal 21px Georgia}
+.scan-copy p{display:block;color:inherit;letter-spacing:normal}
+#message:not(:empty){font:600 13px system-ui;margin-top:6px;color:#ffe5a7}
+footer:not([data-phase=step]) :is(.arrow,#quiet),footer:not([data-phase=activity]) #guide{display:none}
+footer:not([data-phase=step]) #action:not(.secondary){animation:none;font:600 14px system-ui;padding:8px 18px;min-width:0}
+footer[data-phase=step] #hint,#invite,#tip{background:#fff3dc;color:#39291f;border:1px solid #d5b68f;border-radius:12px}
+footer[data-phase=step] #hint{padding:7px 10px;margin:6px auto}
+#mode.has-hint,footer[data-phase=step] #action,footer[data-phase=activity] #first{
+ font:bold 17px Georgia;background:#fff3dc;color:#39291f;border:1px solid #e5bc7b;
+ outline:2px solid #f3cb95;outline-offset:3px;animation:explore-pulse 1.8s ease-in-out infinite;min-height:50px;padding:8px 20px;margin:7px auto}
+#invite{grid-column:1/3;grid-row:1;position:relative;justify-self:end;width:min(100%,310px);padding:7px 38px 7px 10px;margin-bottom:19px}
+#invite strong{font:normal 18px Georgia}
+#invite p{display:block;margin:3px 0;font:13px/1.3 system-ui;letter-spacing:normal}
+#decline{position:absolute;right:0;top:0;width:44px;font-size:21px}
+#mode.has-hint{position:relative;margin-right:6px;grid-row:2;grid-column:2}
+#mode.has-hint:before{content:'↓';position:absolute;bottom:100%;left:45%;font:23px/1 Georgia;color:#986120;animation:bob 1.5s infinite}
+header:has(.has-hint) nav{grid-row:3}
+#tip{display:block;position:relative;white-space:pre-line;padding:8px 39px 8px 10px;max-width:100%;margin:0 auto 5px;font:13px/1.35 system-ui}
+#tip:after{content:'×';position:absolute;right:10px;top:6px;font-size:21px}
+footer:has(#tip:not([hidden])) #hint{display:none}
+@media(max-height:600px) and (orientation:landscape){
+ #frame{width:min(42vw,49svh)}#scan{gap:6px}.scan-copy{padding:5px}
+ #invite{padding:4px 34px 4px 4px}#invite p{font-size:11px}
+ header:has(.has-hint) nav span,body:has(.has-hint) footer #hint{display:none}
+ body:has(.has-hint) footer{overflow:auto;min-height:0}
+}
+@media(prefers-reduced-motion:reduce){#scan{transition:none}#mode.has-hint:before,#mode.has-hint,footer[data-phase] :is(#action,#first){animation:none}}

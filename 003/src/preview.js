@@ -214,6 +214,7 @@ $('#action').onclick=()=>{
  raf=requestAnimationFrame(tick)
 }
 if(globalThis.lundViewer)Object.assign(globalThis.lundViewer,{
+ guidance:()=>({ready,open:!!goal,moving:p!==goal,performing:!!motion[index].id}),
  unlock:()=>sound.unlock(),
  switchMode(next){
   suspend()

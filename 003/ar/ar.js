@@ -14,9 +14,60 @@ const target=()=>bytes??=fetch('./targets.mind').then(async r=>{
  if(!r.ok||data.byteLength!==815125)throw Error('Missing target')
  return data
 }).catch(e=>{bytes=null;throw e})
+// A single owner for the three invitations. Keep progress across house changes.
+let stepDone=false,activityDone=false,invited=false,explored=false,gestureSeen=false
+let settledAt=0,idleSince=0
 function status(text){
+ const scanning=document.body.classList.contains('scanning')
  $('#message').textContent=text
- $('#scan').hidden=!text
+ $('#scan').setAttribute('aria-hidden',String(!scanning))
+ idleSince=0
+ coordinate()
+}
+function coordinate(){
+ const {ready,open,moving,performing}=viewer.guidance()
+ const now=performance.now(),ar=document.body.classList.contains('tracked')
+ const available=(ar&&now>=settledAt)||document.body.classList.contains('explore')
+ const guide=$('#guide'),footer=$('footer')
+ if(ready&&!guide.hidden){
+  if(activityDone)guide.hidden=true
+  else if($('#hint').textContent!==markerCopy)$('#hint').textContent=markerCopy
+ }
+ if(ready&&guide.hidden)activityDone=true
+ const prompting=ready&&!activityDone&&!guide.hidden
+ const eligible=ar&&available&&!explored&&!moving&&!performing&&!prompting&&
+   (open?activityDone:stepDone)&&!document.hidden
+ if(!eligible)idleSince=0
+ else if(!idleSince)idleSince=now
+ else if(now-idleSince>=3000)invited=true
+ const offer=invited&&ar&&available&&!explored
+ const phase=offer?'offer':!available||moving||performing||!$('#tip').hidden?'none':
+  prompting?'activity':!open&&!stepDone?'step':'none'
+ if(footer.dataset.phase===phase)return
+ footer.dataset.phase=phase
+ $('#invite').hidden=!offer
+ $('#mode').classList.toggle('has-hint',offer)
+ if(offer)$('#mode').setAttribute('aria-describedby','invitation')
+ else $('#mode').removeAttribute('aria-describedby')
+}
+const markerCopy='Tap a glowing marker to bring a little moment of history to life.'
+function installGuidance(){
+ $('#mode').insertAdjacentHTML('beforebegin',`<div hidden id="invite">
+  <div id="invitation" role="status"><strong>There's more to explore!</strong><p>Explore in 3D to discover every little detail.</p></div>
+  <button id="decline" aria-label="Dismiss Explore in 3D invitation">×</button></div>`)
+ $('#quiet').onclick=()=>{stepDone=true;coordinate()}
+ $('#decline').onclick=()=>{explored=true;coordinate()}
+ $('#action').addEventListener('click',()=>{stepDone=true;$('#tip').hidden=true;coordinate()})
+ $('#skip').addEventListener('click',()=>{activityDone=true;coordinate()})
+ $('#tip').onclick=()=>{$('#tip').hidden=true;coordinate()}
+ for(const type of ['pointerdown','wheel','keydown','change']){
+  document.addEventListener(type,e=>{
+   idleSince=0
+   if(e.target.closest('canvas,nav,#marks,select,#first'))$('#tip').hidden=true
+  },true)
+ }
+ document.addEventListener('click',coordinate)
+ setInterval(coordinate,150)
 }
 function release(){
  revision++
@@ -30,10 +81,16 @@ function explore(message=''){
  $('#mode').textContent='Back to AR'
  status('')
  viewer.switchMode(null)
- let first=true
- try{first=!localStorage.getItem('ll003-gesture');localStorage.setItem('ll003-gesture','1')}catch{}
+ explored=true
+ try{gestureSeen ||= !!localStorage.getItem('ll003-gesture-v2')}catch{}
+ const first=!gestureSeen&&!document.hidden
+ if(first){
+  gestureSeen=true
+  try{localStorage.setItem('ll003-gesture-v2','1')}catch{}
+ }
  $('#tip').hidden=!first&&!message
- $('#tip').textContent=(message||(first?'Drag to rotate · Pinch to zoom':''))+'   ×'
+ $('#tip').textContent=[message,first?'Drag to rotate. Pinch to zoom.\nTap characters or glowing markers to interact.':''].filter(Boolean).join('\n')
+ coordinate()
 }
 function tracking(ar){
  const anchor=ar.addAnchor(0),display=new T.Group(),mount=new T.Group()
@@ -47,12 +104,13 @@ function tracking(ar){
   pose.sample(anchor.group.matrix,now)
   if(active)return
   active=true;first=!seen;seen=true;start=now;last=0
+  settledAt=now+(reduced.matches?0:first?850:220)
   document.body.className='tracked';status('');viewer.acquired()
  }
  return {ar,camera,frame(now,index){
   if(!active)return false
   if(!pose.visible(now)){
-   active=false;viewer.suspend();document.body.className='scanning';status('Find Kulturen again');return false
+   active=false;viewer.suspend();document.body.className='scanning';status('');return false
   }
   const pitch=cardPitch(display.worldToLocal(eye.set(0,0,0)))
   mount.rotation.x=last&&!reduced.matches?approachCardPitch(mount.rotation.x,pitch,Math.min(.065,(now-last)/1000)):pitch
@@ -85,7 +143,7 @@ async function scan(){
   ar.targetBytes=data
   session=tracking(ar);viewer.switchMode(session)
   await ar.start()
-  if(token===revision&&document.body.className==='scanning')status('Find Kulturen · Frame the postcard front')
+  if(token===revision&&document.body.className==='scanning')status('')
  }catch(e){
   if(token===revision){console.warn(e);explore('Camera unavailable. Allow access and try Back to AR.')}
  }
@@ -93,7 +151,7 @@ async function scan(){
 $('#start').onclick=async()=>{
  $('#start').disabled=true
  viewer.audio=audioEngine();viewer.audio.unlock()
- $('#error').textContent='Preparing Kulturen…'
+ $('#error').textContent='Starting camera…'
  try{
   const content=new DOMParser().parseFromString(await template,'text/html')
   const css=document.createElement('link')
@@ -104,17 +162,16 @@ $('#start').onclick=async()=>{
   document.body.replaceChildren(...content.body.children)
   sizing.observe($('main'))
   $('main').insertAdjacentHTML('afterbegin','<div id="camera"></div>')
-  $('main').insertAdjacentHTML('beforeend','<div id="scan" role="status"><div id="frame"></div><div id="message">Preparing miniature…</div></div><button hidden id="tip"></button>')
+  $('main').insertAdjacentHTML('beforeend','<div id="scan" role="status"><div id="frame" class="scan-frame"><span></span></div><div class="scan-copy"><strong>Find Kulturen</strong><p>Point your camera at the front of your postcard.</p><div id="message">Starting camera…</div></div></div>')
+  $('footer').insertAdjacentHTML('afterbegin','<button hidden id="tip" title="Dismiss instructions"></button>')
   $('header').insertAdjacentHTML('beforeend','<button id="mode" disabled>Explore in 3D</button>')
   $('.arrow').insertAdjacentHTML('afterend','<button id="quiet" aria-label="Dismiss guidance">×</button>')
   document.body.className='scanning'
   if(!document.querySelector('main canvas'))throw Error('Missing viewer')
-  await import('../src/preview.js')
+  await import('../src/preview.js?guidance=1')
   $('#mode').disabled=false
   $('#mode').onclick=()=>{viewer.unlock();if(document.body.classList.contains('explore'))scan();else explore()}
-  $('#tip').onclick=()=>$('#tip').hidden=true
-  $('#quiet').onclick=()=>$('footer').classList.add('quiet')
-  $('#action').addEventListener('click',()=>{$('#tip').hidden=true})
+  installGuidance()
   $('#room').addEventListener('change',()=>{
    if(session&&$('#room').value){const value=$('#room').value;explore();$('#room').value=value;viewer.room()}
   },true)
