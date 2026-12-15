@@ -113,10 +113,17 @@ export function animateHome(home){
    const d=desk(t);page.rotation.z=t>=3.41?0:-pi*d.turn
    parts.lines.forEach((l,i)=>l.geometry.setDrawRange(0,24*Math.floor(32*d.strokes[i])))
   }
-  const levelSurface=solid(level,0x4c2616,-2.245,.786,-.087,.053,1,.053,new T.CircleGeometry(1,32))
-  levelSurface.rotation.x=-pi/2;parts.surface=levelSurface
+  const levelSurface=solid(level,0x4c2616,-2.245,.786,-.087,1,1,1,new T.CircleGeometry(1,32).rotateX(-pi/2))
+  // Bake the circle into the cup plane before scaling. Clear the faceted inner wall.
+  const fillCup=f=>{
+   const y=.786+.071*f
+   const radius=(.046+.021*(y-.7665)/.103)*Math.cos(pi/16)-.001
+   levelSurface.position.y=y
+   levelSurface.scale.setScalar(radius)
+  }
+  fillCup(0);parts.surface=levelSurface
   const lift=updates.coffee
-  updates.coffee=(t,e)=>{lift(t,e);const f=service(t).fill;levelSurface.position.y=.786+.071*f;levelSurface.scale.x=levelSurface.scale.z=.053+.011*f}
+  updates.coffee=(t,e)=>{lift(t,e);fillCup(service(t).fill)}
  }
  const cast=inhabitants(home,!!get('Level 1'))
  let current='',frames=[],cleanup=[],G=new T.SphereGeometry(1,10,7)
@@ -180,9 +187,19 @@ export function animateHome(home){
   if(id==='coffee'){
    const f=effects(get('Level 0')),stream=shape(f,0x69391e,0,0,0,.006,1,.006,new T.CylinderGeometry(.76,1,1,9))
    stream.name='Pour'
+   const lip=V(),bottom=V()
+   function resetPour(){
+    stream.visible=false;stream.scale.setScalar(0)
+    stream.position.set(0,0,0);stream.quaternion.identity()
+   }
+   cleanup.push(resetPour)
    frames.push(t=>{
-    let {lip,flow}=service(t),bottom=V(-2.245,parts.surface.position.y,-.087)
-    stream.visible=flow>0;stream.position.lerpVectors(lip,bottom,.5)
+    const {flow}=service(t)
+    if(!(flow>0))return resetPour()
+    // Both endpoints in the effect parent's frame, including inherited transforms.
+    f.worldToLocal(parts.pitcher.localToWorld(lip.set(-.067,.278,0)))
+    f.worldToLocal(parts.surface.getWorldPosition(bottom))
+    stream.visible=true;stream.position.lerpVectors(lip,bottom,.5)
     stream.scale.set(.006*flow,lip.distanceTo(bottom),.006*flow)
     stream.quaternion.setFromUnitVectors(V(0,1,0),lip.sub(bottom).normalize())
    })
