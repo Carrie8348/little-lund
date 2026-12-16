@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Little Lund · 004 · The Secret Life of Plants · V0.3.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;color:#284538;background:radial-gradient(ellipse at 50% 42%,#fffdf4,#f3ecd9 70%,#e7ddc5);font:14px system-ui;text-align:center;display:grid;grid-template-rows:auto 1fr auto}
+header{padding:3vh 8px 0}small{font:bold 11px system-ui;letter-spacing:3px;color:#846134}h1{font:normal clamp(25px,5vw,46px) Georgia;letter-spacing:-.04em;margin:6px}em{font:italic 16px Georgia}
+main{position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;outline:none;cursor:grab}
+button,select{min-height:44px;background:#fff9eb;color:#304e43;border:1px solid #caba97;border-radius:26px;padding:0 16px;font:600 13px system-ui;cursor:pointer}
+button:hover,select:hover{border-color:#966727}
+#action{background:#fff3dc;color:#39291f;min-height:54px;font:bold 17px Georgia;border:2px solid #ce9c51;padding:0 26px}
+footer{padding:0 5px max(2vh,env(safe-area-inset-bottom));position:relative}
+nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#hint{font:14px Georgia;position:relative;margin:0 auto 26px;width:fit-content;background:#fffbef;border:1px solid #ddc593;border-radius:15px;padding:12px 42px 12px 14px}
+#close{position:absolute;right:0;top:0;background:none;border:0;font-size:19px}
+#hint:after{content:'↓';position:absolute;left:48%;top:100%;font:23px Georgia;color:#986120;animation:bob 1.5s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#action.guide{animation:mode-pulse 2s infinite}
+@keyframes mode-pulse{
+ 0%,100%{transform:scale(1);border-color:#c58931;box-shadow:0 0 0 2px #efb94d42}
+ 50%{transform:scale(1.055);border-color:#ffbf47;outline-offset:6px;outline-color:#f3cb9570;box-shadow:0 0 0 6px #efb94d55,0 0 19px #e89a28a8}
+}
+[hidden]{display:none!important}
+body{margin:auto;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{padding-top:18px}h1{font-size:clamp(23px,3.8vw,40px)}
+main{min-height:0}canvas{touch-action:none}
+footer{padding:0 12px max(14px,env(safe-area-inset-bottom))}
+#tools{display:flex;justify-content:center;gap:12px;margin-top:8px}
+#tools button,#sources{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 5px}
+#tools button{font-weight:500}#reset{position:absolute;top:15px;right:3%}
+#story{max-width:570px;margin:auto;text-align:left;background:#fffcf2eb;border:1px solid #dbcda9;border-radius:20px;padding:10px 18px 4px;box-shadow:0 6px 24px #6444200a}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+#tabs button{padding:0 2px;background:none;border:0;border-radius:12px}
+#tabs [aria-pressed=true],select{background:#304e43;color:#fff9e7}
+#reading{font-size:15px;line-height:1.42;min-height:93px;margin:9px 3px 0}
+#reading strong{display:block;font: bold 18px/1.18 Georgia;margin-bottom:5px}
+#pager{display:flex;justify-content:space-between;align-items:center;margin:auto;max-width:570px;gap:4px;padding-top:7px}
+#pager button{padding:0 10px}#sources{font-size:12px}
+#area{font:italic 17px Georgia;margin:7px 0 12px}
+#tour select{min-width:215px;text-align:center}
+dialog{background:#fffaf0;color:#294939;border:1px solid #c9ab7f;border-radius:20px;max-width:min(420px,84vw);padding:22px;text-align:left;line-height:1.5}
+dialog::backdrop{background:#182f2bc2}dialog h2,dialog h3{font-family:Georgia;margin:8px 0}dialog p{margin:5px 0 15px}a{color:#315e49;display:inline-block;padding:8px 8px 8px 0}dialog button{display:block;margin:auto}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels span{position:absolute;transform:translate(-50%,-100%);background:#254738;color:white;border-radius:14px;padding:5px 9px;font-size:12px;white-space:nowrap}
+#labels span:after{content:'';position:absolute;left:50%;top:100%;height:20px;border-left:2px solid #fff3da;box-shadow:1px 0 #856737}
+#marks{padding:0 6px}
+#visit{display:flex;justify-content:center;gap:8px;align-items:center}
+#progress{font-size:11px;letter-spacing:1px}
+body[data-mode="2"] #reset,body[data-mode="0"] #reset{position:static}
+@media(min-width:880px){
+ body:not([data-mode="0"]){grid-template-columns: minmax(0,1fr) min(39vw,510px);grid-template-rows:auto 1fr;padding:3vh 4vw}
+ body:not([data-mode="0"]) footer{grid-area:1/2/3/3;align-self:center}
+ body:not([data-mode="0"]) header{padding-top:5vh}
+ #reading{min-height:138px;font-size:17px}
+ #reading strong{font-size:21px}
+}
+@media(max-width:600px),(max-height:660px){
+ header{padding-top:10px}h1{margin:3px;font-size:24px}em{font-size:14px}
+ #story{padding:4px 9px}#reading{font-size:14px;min-height:0;margin:6px 3px;line-height:1.36}#reading strong{font-size:16px}
+ #tabs button,#pager button,#tools button{font-size:12px}
+ #tools{gap:7px;margin-top:0}#tools button{padding:0 3px}footer{padding:0 6px max(5px,env(safe-area-inset-bottom))}
+ #hint{font-size:13px;max-width:96%}#pager{padding-top:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body{grid-template-columns:1fr 335px;grid-template-rows:auto 1fr}footer{grid-area:1/2/3/3;align-self:center;max-height:100dvh;overflow:auto}
+ #reading{font-size:13px}h1{font-size:21px}
+}
+@media(max-height:610px) and (orientation:portrait){body{overflow:auto}main{min-height:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#launch,#replay{border:2px solid #cb9441;background:#fff3dc;font:bold 16px Georgia;color:#39291f;min-height:48px}
+#launch{margin:13px auto 4px;position:relative;padding:0 22px}
+#launch:before{content:'↓';margin-right:9px;color:#946018;display:inline-block;animation:bob 1.5s infinite}
+#launch.guide,#replay.guide{animation:mode-pulse 2.4s infinite}
+#demo{max-width:570px;margin:auto}
+#experiment{width:100%;text-align:center;font-size:15px}
+#weights{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px}
+#weight{background:#fffaee;color:#284538;padding:0 5px}
+#weights small{font:12px/1.26 system-ui;letter-spacing:0;max-width:145px;text-align:left}
+#outcome{background:#fffaf0;border:1px solid #e0d1b3;border-radius:16px;text-align:left;padding:10px 14px;line-height:1.42;font-size:15px;margin:7px 0;min-height:116px}
+#outcome b{display:block;font: bold 18px Georgia;margin-bottom:4px}
+#actions{gap:7px}
+#actions button{padding:0 12px}
+#pins{position:absolute;inset:0;pointer-events:none}
+#pins span,#clue{position:absolute;background:#294a3d;color:#fff4d8;font:600 12px system-ui;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-100%);border-radius:20px}
+#pins span:after{content:'';position:absolute;top:100%;left:50%;height:16px;border-left:2px solid #ffdc94;box-shadow:1px 0 #4b4734}
+#clue{width:44px;background:#fff0cddd;color:#45301e;transform:translate(-50%,-50%);font:bold 20px Georgia;border:2px solid #ce9c51}
+#audio{position:absolute;right:12px;top:8px;z-index:2;font-size:12px;padding:0 9px}
+#area a{padding:0}
+#tools{flex-wrap:wrap;row-gap:0}
+@media(max-width:879px){
+ #audio{top:0;right:4px;border:0;background:none;min-height:44px;padding:0 3px;font-size:11px}
+ header small{font-size:10px;letter-spacing:1px}
+ #outcome{font-size:14px;min-height:96px;padding:7px 10px}
+ #outcome b{font-size:16px}
+ #actions button{font-size:12px;padding:0 9px}
+ #actions #replay{font-size:15px}
+ #launch{font-size:15px;margin-top:9px}
+ #weight{font-size:12px}
+}
+@media(max-width:390px){#tools{gap:2px}#tools button{font-size:11px}#actions button{padding:0 7px}}
+@media(max-height:700px) and (orientation:portrait){body{overflow:auto}main{min-height:180px}}
+@media(max-height:650px) and (orientation:landscape){footer{overflow-y:auto;max-height:92dvh}#audio{left:6px;right:auto}}
+#tapHint{font:italic 14px Georgia;color:#66522f}#sex{margin-top:4px}#sex button{min-height:40px}
+#actions #replay{font-size:14px}
+#tools button{padding-inline:7px}
+@media(max-width:420px){#actions{gap:3px}#actions button{padding-inline:6px}#tools{gap:1px}#tools button{font-size:11px;padding-inline:4px}}
+#guess{margin-top:5px;gap:4px}#guess button{padding-inline:7px;font-size:12px}#guess [aria-pressed=true]{background:#325545;color:white}
+#outcome .legend{display:block;font-size:13px;font-weight:600}
+#actions button{padding-inline:7px}
+#routes{display:flex;justify-content:center;gap:6px;max-width:570px;margin:6px auto 0}
+#routes button{flex:1;padding:4px 6px;min-width:44px;min-height:46px;line-height:1.2}
+#routes #choose{background:#e5eedc;border-color:#78906c}
+#routes #home,#chooserHome{background:#304e43;color:#fff9eb;border-color:#304e43}
+#routes #home{max-width:210px}
+#tools:has(>button:not([hidden])){margin-top:0}
+#tools:has(>button:not([hidden])) button,button,select{min-width:44px;min-height:44px}
+#chooser{width:min(1080px,95vw);max-width:none;max-height:94dvh;padding:clamp(12px,2vw,28px);text-align:center;background:#faf5e6}
+#chooser h2{font:normal clamp(27px,4vw,40px) Georgia;letter-spacing:-.03em}
+#cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px auto}
+#cards button{display:flex;flex-direction:column;align-items:center;margin:0;padding:12px 9px;width:100%;height:100%;border-radius:18px;background:#fffdf6;font:14px/1.4 system-ui}
+#cards button:hover,#cards button:focus-visible{border-color:#b67f22;box-shadow:0 3px 14px #b58c4340}
+#cards img{width:100%;max-width:160px;aspect-ratio:1;border-radius:50%;background:#eef1df}
+#cards button:nth-child(odd) img{background:#faebd0}
+#cards b,#cards strong{display:block}
+#cards b{font:24px Georgia;margin:9px 0 3px}
+#cards strong{font:italic 15px Georgia;color:#845b28;margin-bottom:10px}
+#cards span{flex:1;margin-bottom:12px}
+#cards u{background:#fff1cf;border:1px solid #d5ab62;border-radius:25px;padding:8px 12px;text-decoration:none;font-weight:650}
+#chooser nav button{margin:0}
+@media(max-width:850px){
+ #cards{grid-template-columns:1fr;max-width:530px;gap:7px;margin:10px auto}
+ #cards button{flex-direction:row;gap:10px;text-align:left;padding:8px;font-size:13px}
+ #cards img{width:22%;max-width:94px}
+ #cards b{font-size:21px;margin:0}
+ #cards strong{margin:2px 0 4px;font-size:14px}
+ #cards span{margin:0}
+ #cards u{font-size:12px;padding:6px}
+}
+@media(max-width:440px){
+ #routes button{font-size:12px}
+ #cards button{gap:7px}
+ #cards u{font-size:0;background:none;border:none}
+ #cards u:after{content:'→';font-size:20px}
+}
+body:not([data-mode="0"]) footer{overflow-y:auto;max-height:calc(100dvh - 255px)}
+@media(min-width:880px),(max-height:540px) and (orientation:landscape){
+ body:not([data-mode="0"]) footer{max-height:94dvh}
+}
+#routes:has(>button:not([hidden])){position:sticky;bottom:0;background:#f6efde;padding:4px;border-radius:26px;z-index:3}
+#routes:not(:has(>button:not([hidden]))){display:none}
+footer{scroll-padding-bottom:60px}
+#guess.watering button{min-height:44px;font-size:13px}
+#outcome .identities{display:flex;gap:4px;margin:6px 0}
+#outcome .identities button{flex:1;padding:3px 4px;line-height:1.25;font-size:13px;min-height:44px}
+#outcome .identities [aria-pressed=true]{background:#304e43;color:#fff9eb}
+#outcome .legend a{min-height:44px;padding:12px 4px}
+</style>
+<body data-mode="0">
+<header><button id="audio" aria-label="Toggle recorded Foley">Sound on</button><small>LITTLE LUND　 /　 N° 004</small><h1>The Botanical Garden</h1><em>One postcard. A world in bloom.</em></header>
+<main><canvas aria-label="Rotatable miniature garden"></canvas><div id="labels" hidden><span>High rim</span><span>Flower</span></div><div id="pins"></div><button hidden id="clue" aria-label="Look under the moving leaves">?</button></main>
+<footer>
+<section id="tour" hidden><select aria-label="Choose a greenhouse plant"></select><div id="area"></div></section>
+<section id="learn" hidden>
+<div id="story"><nav id="tabs" aria-label="Read about the plant"></nav><div id="reading" aria-live="polite"></div></div>
+<div id="tapHint">Tap the plant or choose the activity below.</div><button id="launch" class="guide">Try an experiment</button>
+<section id="demo" hidden>
+<select id="experiment" aria-label="Choose an activity"></select>
+<nav hidden id="guess"><button>10 m</button><button>30 m</button><button>60 m</button></nav><nav id="sex" hidden><button id="male">Male cone</button><button id="female">Female scales</button></nav><div id="weights"><select id="weight" aria-label="Choose an illustrative load"></select><small>Virtual only. Never test a living leaf.</small></div>
+<div id="outcome" aria-live="polite"></div>
+<nav id="actions"><button id="endLab">Reset</button><button id="replay">Replay</button><button id="forward">Next activity ›</button></nav>
+</section>
+<div id="pager"><button id="prev">‹ Previous Plant</button><button id="sources">Sources</button><button id="next">Next Plant ›</button></div>
+</section>
+<div id="hint"><span></span><button id="close" aria-label="Dismiss">×</button></div>
+<nav id="visit"><button id="action" class="guide">Step Inside</button></nav>
+<div id="tools"><button id="why">Why botanical gardens?</button><button id="marks" hidden>Show labels</button><button id="reset">↺ Reset View</button></div><nav id="routes"><button id="choose" hidden>Choose a Plant</button><button id="back" hidden>Return to Greenhouse</button><button id="home" hidden>Return to Garden</button></nav>
+</footer>
+<dialog aria-labelledby="modalTitle"><article></article><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="chooser" aria-labelledby="chooseTitle"><small>LITTLE LUND　 /　 N° 004</small><h2 id="chooseTitle">Choose a Plant</h2><div id="cards"></div><nav><button id="leaveChooser">Go back</button><button id="chooserHome">Return to Garden</button></nav></dialog>
+<script type="module">/*bundle*/</script></body></html>
