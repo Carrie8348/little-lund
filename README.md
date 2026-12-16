@@ -6,20 +6,44 @@ LITTLE LUND is an independent interactive cultural tourism project that transfor
 
 ## Collection 01 — Discover Lund
 
-| Postcard | Story | Theme | Experience |
-| --- | --- | --- | --- |
-| **No.001 — The Library** | One postcard. Four seasons. | Nature | [Wake the Library](https://carrie8348.github.io/little-lund/ar/) |
-| **No.002 — The Cathedral** | One postcard. A thousand moments. | Time | [Ring the bells](https://carrie8348.github.io/little-lund/002/ar/) |
-| **No.003 — Kulturen** | One postcard. Many lives. | Humanity | [Step inside](https://carrie8348.github.io/little-lund/003/ar/) |
-| **No.004 — The Botanical Garden** | One postcard. A world in bloom. | Life | [Deployed · Explore the garden](https://carrie8348.github.io/little-lund/004/ar/) |
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://carrie8348.github.io/little-lund/ar/"><img src="docs/assets/collection-01/001-library.jpg" width="100%" alt="Lund University Library covered in green summer ivy"></a>
+<p><strong>No.001 — The Library</strong> · Nature<br>
+<em>One postcard. Four seasons.</em></p>
+<p>Light the windows of Lund University Library and watch the ivy change through four seasons.</p>
+<a href="https://carrie8348.github.io/little-lund/ar/">Wake the Library in AR →</a>
+</td>
+<td width="50%" valign="top">
+<a href="https://carrie8348.github.io/little-lund/002/ar/"><img src="docs/assets/collection-01/002-cathedral.jpg" width="100%" alt="Lund Cathedral with its twin towers and rounded apse"></a>
+<p><strong>No.002 — The Cathedral</strong> · Time<br>
+<em>One postcard. A thousand moments.</em></p>
+<p>Ring the bells, watch daylight move across the stone and discover the astronomical clock.</p>
+<a href="https://carrie8348.github.io/little-lund/002/ar/">Ring the bells in AR →</a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://carrie8348.github.io/little-lund/003/ar/"><img src="docs/assets/collection-01/003-kulturen.jpg" width="100%" alt="The open Thomander house with furnished rooms and miniature residents"></a>
+<p><strong>No.003 — Kulturen</strong> · Humanity<br>
+<em>One postcard. Many lives.</em></p>
+<p>Visit a croft and the Thomander home. Turn the spinning wheel or play a tune on the piano.</p>
+<a href="https://carrie8348.github.io/little-lund/003/ar/">Step inside in AR →</a>
+</td>
+<td width="50%" valign="top">
+<a href="https://carrie8348.github.io/little-lund/004/ar/"><img src="docs/assets/collection-01/004-garden.jpg" width="100%" alt="The glasshouses of the Botanical Garden surrounded by flower beds"></a>
+<p><strong>No.004 — The Botanical Garden</strong> · Life<br>
+<em>One postcard. A world in bloom.</em></p>
+<p>Choose from five plants. Test a giant waterlily, make chocolate or coax a cactus into bloom.</p>
+<a href="https://carrie8348.github.io/little-lund/004/ar/">Explore the garden in AR →</a>
+</td>
+</tr>
+</table>
 
 ## A souvenir you can revisit
 
-Each card offers a small invitation to look closer. Follow the ivy through four seasons, listen to the cathedral bells or compare a croft with a professor’s home. Visitors can revisit a place after leaving Lund and share it with someone who has never been there.
-
-In the Botanical Garden, choose any of five plants. Test a giant waterlily’s floating leaf, explore a cycad’s reproductive structures, turn cacao beans into chocolate, compare a wax palm with people or water a golden barrel cactus. The flowering reward compresses time for illustration.
-
-![The Botanical Garden miniature](004/garden.png)
+Each card offers a small invitation to look closer. Follow the ivy through four seasons, listen to the cathedral bells, compare a croft with a professor’s home or step inside the greenhouse. Visitors can revisit a place after leaving Lund and share it with someone who has never been there.
 
 ## How to explore
 
@@ -41,6 +65,8 @@ JavaScript and Three.js render the miniatures. MindAR tracks the printed image, 
 | `002/` | [The Cathedral](002/README.md) · [Deployment](002/DEPLOYMENT.md) |
 | `003/` | [Kulturen](003/README.md) · [Image target](003/ar/target-lock.json) |
 | `004/` | [The Botanical Garden](004/README.md) · [Image target](004/ar/target-lock.json) · [Botanical references](004/SOURCES.md) · [Sound credits](004/AUDIO.md) |
+
+[Collection 01 verification report](docs/assets/collection-01/VERIFICATION.md)
 
 Each experience resolves its own files. Serve the repository over HTTPS or use localhost for camera testing.
 
