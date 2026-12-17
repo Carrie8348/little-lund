@@ -187,7 +187,7 @@ async function launch(direct){
   const content=new DOMParser().parseFromString(await template,'text/html')
   document.head.querySelector('style').replaceWith(content.querySelector('style'))
   const extra=document.createElement('link')
-  extra.rel='stylesheet';extra.href='./ar.css'
+  extra.rel='stylesheet';extra.href='./ar.css?v=ux2-7c643ae'
   document.head.append(extra)
   content.querySelector('script').remove()
   delete document.body.dataset.surface
