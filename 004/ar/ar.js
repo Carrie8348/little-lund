@@ -41,7 +41,7 @@ function coordinate(){
  const available=(ar&&now>=settledAt)||document.body.classList.contains('explore')
  const mode=ar?'ar':'explore',footer=$('footer')
  const free=available&&!busy&&!document.hidden&&$('#tip').hidden
- const eligible=free&&!completed.has(mode)
+ const eligible=free&&(ar||seen)&&!completed.has(mode)
  if(!eligible||touches.size)idleSince=0
  else if(!idleSince)idleSince=now
  else if(now-idleSince>=3000)offered.add(mode)
@@ -102,7 +102,7 @@ function explore(message=''){
  status('')
  viewer.switchMode(null)
  completed.add('ar')
- try{gestureSeen ||= !!localStorage.getItem('ll004-gesture-v2')}catch{}
+ try{gestureSeen ||= !!localStorage.getItem('ll004-ux2-gesture')}catch{}
  const first=!gestureSeen&&!document.hidden
  if(first){
   gestureSeen=true
@@ -170,13 +170,19 @@ async function scan(){
   if(token===revision){console.warn(e);explore('Camera unavailable. Allow access and try Back to AR.')}
  }
 }
-$('#start').onclick=async()=>{
+const video=$('#direct video')
+if(!reduced.matches){video.src='./preview.mp4';video.play().catch(()=>{})}
+$('#direct').onclick=()=>launch(true)
+$('#start').onclick=()=>launch(false)
+async function launch(direct){
+ $('#direct').disabled=true
+ video.pause()
  $('#start').disabled=true
  try{
   viewer.context=new (window.AudioContext||window.webkitAudioContext)()
   viewer.context.resume().catch(()=>{})
  }catch{}
- $('#error').textContent='Starting camera…'
+ $('#error').textContent=direct?'Opening the garden…':'Starting camera…'
  try{
   const content=new DOMParser().parseFromString(await template,'text/html')
   document.head.querySelector('style').replaceWith(content.querySelector('style'))
@@ -184,6 +190,7 @@ $('#start').onclick=async()=>{
   extra.rel='stylesheet';extra.href='./ar.css'
   document.head.append(extra)
   content.querySelector('script').remove()
+  delete document.body.dataset.surface
   document.body.replaceChildren(...content.body.children)
   sizing.observe($('main'))
   $('main').insertAdjacentHTML('beforeend','<div id="camera"></div>')
@@ -202,6 +209,7 @@ $('#start').onclick=async()=>{
   document.addEventListener('visibilitychange',()=>{if(!exiting&&document.hidden&&!document.body.classList.contains('explore'))explore()})
   addEventListener('pagehide',()=>{clearInterval(timer);viewer.suspend();release()})
   addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-  viewer.unlock();scan()
+  viewer.unlock();direct?explore():scan()
  }catch(e){console.error(e);document.body.innerHTML='<p>Unable to load the garden. <a href="./">Try again</a></p>'}
 }
+
